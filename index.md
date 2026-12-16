@@ -3,7 +3,10 @@ layout: page
 title: Russ Phelan
 ---
 
-I recently completed my doctoral work in mathematics at UC Riverside. I study how the topology of a manifold constrains its geometry and dynamics, using rational homotopy theory to understand the growth of loop-space homology and its relation to geodesics and curvature. Before UC Riverside, I earned bachelor's degrees in mathematics and physics at the University of Massachusetts Amherst.
+<div class="home-intro">
+  <img class="home-portrait" src="{{ '/assets/images/russ-phelan.jpg' | relative_url }}" alt="Russ Phelan" width="836" height="836">
+  <p>I recently completed my doctoral work in mathematics at UC Riverside. I study how the topology of a manifold constrains its geometry and dynamics, using rational homotopy theory to understand the growth of loop-space homology and its relation to geodesics and curvature. Before UC Riverside, I earned bachelor's degrees in mathematics and physics at the University of Massachusetts Amherst.</p>
+</div>
 
 ## Interactive visualizations
 
