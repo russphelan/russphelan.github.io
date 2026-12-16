@@ -1,0 +1,47 @@
+/* Paper & oxblood. Canonical tokens for the site and standalone geometry applet.
+   After editing, run: python3 scripts/sync-geometry-theme.py */
+:root {
+  color-scheme: light;
+
+  --paper-page: #f8f5ef;
+  --paper-surface: #fffefa;
+  --paper-ink: #302d2a;
+  --paper-muted: #6a625a;
+  --paper-accent: #813f49;
+  --paper-accent-hover: #68313a;
+  --paper-on-accent: #ffffff;
+  --paper-rule: #ded7cd;
+  --paper-control-border: #8a7c70;
+  --paper-soft: #f2ede5;
+  --paper-selected: #f3e8e8;
+  --paper-radius: .375rem;
+
+  --font-family-serif: Georgia, 'Iowan Old Style', Baskerville, 'Times New Roman', serif;
+  --font-family-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font-family: var(--font-family-serif);
+  --font-family-headings: var(--font-family-serif);
+  --font-size: 14px;
+  --typescale-body: 1.2;
+  --line-height: 1.65;
+  --body-width: 50rem;
+  --border-radius: var(--paper-radius);
+  --border-radius-high: var(--paper-radius);
+
+  --color-primary: var(--paper-accent);
+  --color-secondary: var(--paper-accent-hover);
+  --color-accent: var(--paper-accent);
+  --background-color: var(--paper-page);
+  --background-color-alt: var(--paper-soft);
+  --background-color-accent: var(--paper-selected);
+  --background-color-highlight: var(--paper-surface);
+  --text-color: var(--paper-ink);
+  --text-color-alt: var(--paper-muted);
+  --border-color: var(--paper-rule);
+  --border-color-highlight: var(--paper-accent);
+  --text-color-link: var(--paper-accent);
+  --text-color-link-visited: var(--paper-accent);
+  --text-color-link-hover: var(--paper-accent-hover);
+  --text-color-link-active: var(--paper-accent-hover);
+  --form-button-text-color: var(--paper-on-accent);
+  --form-button-background-color: var(--paper-accent);
+}

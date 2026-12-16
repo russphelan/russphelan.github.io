@@ -7,6 +7,8 @@ I recently completed my doctoral work in mathematics at UC Riverside. I study ho
 
 ## Interactive visualizations
 
+[Explore Interactive Geometry]({{ '/geodesic-geometry/' | relative_url }}), with demonstrations of geodesics, Jacobi fields, cut loci, and homotopies.
+
 [Open the Morse Geodesics Lab]({{ '/morse-geodesics-lab/' | relative_url }}). The lab lets you explore geodesics on surfaces and compare variations visible on the surface with those in the ambient manifold.
 
 ## Research

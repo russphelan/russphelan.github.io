@@ -19,6 +19,10 @@
     {% endif %}
   {% endif %}
 
+  {% if site.layout.theme == 'paper-oxblood' %}
+    {% include css/paper-oxblood-site.css %}
+  {% endif %}
+
   {% if jekyll.environment == "development" %}
    {% include css/debug.css %}
   {% endif %}

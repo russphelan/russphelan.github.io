@@ -1,0 +1,193 @@
+/* Applet presentation only. scripts/sync-geometry-theme.py combines this with
+   the canonical Paper & oxblood tokens and inlines both into every document.
+   Mathematical colors, canvas sizes, controls, and camera logic stay separate. */
+:root {
+  --geometry-paper: var(--paper-surface);
+  --geometry-selected: var(--paper-selected);
+  --geometry-focus: var(--paper-accent);
+  --body-width: 48rem;
+}
+
+/* Keep the existing rem scale and content-driven iframe sizing. */
+body[data-site-theme="russ-phelan"] {
+  color: var(--paper-ink) !important;
+  background: var(--paper-page) !important;
+  font-family: var(--font-family-serif) !important;
+  font-size: 16px !important;
+  line-height: var(--line-height) !important;
+  --geometry-focus-ring: var(--paper-accent);
+}
+body[data-site-theme="russ-phelan"] :is(h1,h2,h3,h4,h5,h6) {
+  color: var(--paper-ink);
+  font-family: var(--font-family-serif) !important;
+}
+body[data-site-theme="russ-phelan"] :is(.eyebrow,.tg-eyebrow) {
+  color: var(--paper-accent) !important;
+}
+body[data-site-theme="russ-phelan"] a,
+body[data-site-theme="russ-phelan"] a:visited {
+  color: var(--paper-accent);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+body[data-site-theme="russ-phelan"] a:hover { color: var(--paper-accent-hover); }
+body[data-site-theme="russ-phelan"] :is(button,select,input,textarea,summary) {
+  font-family: var(--font-family-sans) !important;
+}
+body[data-site-theme="russ-phelan"] :is(select,textarea,input[type="text"],input[type="number"],input[type="search"]) {
+  color: var(--paper-ink) !important;
+  background: var(--paper-surface) !important;
+  border-color: var(--paper-control-border) !important;
+}
+body[data-site-theme="russ-phelan"] button {
+  color: var(--paper-ink) !important;
+  background: var(--paper-surface) !important;
+  border-color: var(--paper-control-border) !important;
+}
+body[data-site-theme="russ-phelan"] button:enabled:hover {
+  background: var(--paper-soft) !important;
+  border-color: var(--paper-muted) !important;
+}
+body[data-site-theme="russ-phelan"] button[aria-pressed="true"],
+body[data-site-theme="russ-phelan"] button.active {
+  color: var(--paper-accent) !important;
+  background: var(--paper-selected) !important;
+  border-color: var(--paper-accent) !important;
+}
+body[data-site-theme="russ-phelan"] :is(#play,#tg-play,#playGeometry,#playTraversal,#playContraction,#trace,#sweep,#explain,#cp-play,#hp-play) {
+  color: var(--paper-on-accent) !important;
+  background: var(--paper-accent) !important;
+  border-color: var(--paper-accent) !important;
+}
+body[data-site-theme="russ-phelan"] :is(#play,#tg-play,#playGeometry,#playTraversal,#playContraction,#trace,#sweep,#explain,#cp-play,#hp-play):enabled:hover {
+  color: var(--paper-on-accent) !important;
+  background: var(--paper-accent-hover) !important;
+  border-color: var(--paper-accent-hover) !important;
+}
+
+/* Quiet paper figures, with warmer controls and reading disclosures. */
+body[data-site-theme="russ-phelan"] :is(.panel,.tg-panel,.cp-panel,.hp-panel,.chart,.tg-j-chart-wrap,.cp-view-notes,.hp-view-notes,.cp-main-legend,.hp-legend,.geometry-tour-choices) {
+  color: var(--paper-ink);
+  background: var(--paper-surface) !important;
+  border-color: var(--paper-rule);
+  border-radius: var(--paper-radius);
+}
+body[data-site-theme="russ-phelan"] :is(.geometry-tour-panel,.geometry-playback,.viewer-controls,.cp-advanced,.hp-advanced,.cp-lesson-help,.hp-lesson-help,.cp-status,.hp-status,.cp-metric-note) {
+  color: var(--paper-ink);
+  background: var(--paper-soft) !important;
+  border-color: var(--paper-rule);
+}
+body[data-site-theme="russ-phelan"] :is(.cp-lesson-help,.hp-lesson-help,.cp-status,.hp-status) {
+  border-left-color: var(--paper-accent);
+}
+body[data-site-theme="russ-phelan"] :is(.geometry-cut-guide,.geometry-loop-guide,.geometry-curvature-guide,.geometry-hopf-guide,.geometry-scene-key,.scene-legend,.geometry-panel-identity,.cp-state-note,.hp-footer,.hp-fiber-card) {
+  color: var(--paper-ink);
+  border-color: var(--paper-rule);
+}
+body[data-site-theme="russ-phelan"] :is(.geometry-scene-key,.scene-legend,.geometry-panel-identity,.geometry-layer-tools) {
+  background: var(--paper-surface);
+}
+body[data-site-theme="russ-phelan"] :is(.geometry-panel-identity,.geometry-model-cue,.geometry-scene-cue,.geometry-layer-tools,.geometry-tour-panelhead,.viewer-controls,.geometry-graph-scale,.geometry-angle-reference,.scene-key-scope,.cp-kicker,.hp-kicker,.cp-fineprint,.hp-fineprint,.cp-secondary,.cp-berger-note,.hp-legend-note,.cp-state-note,.hp-footer,.hp-fiber-card) {
+  color: var(--paper-muted) !important;
+}
+body[data-site-theme="russ-phelan"] :is(.geometry-layer-tools > strong,.cp-state-note strong,.hp-fiber-card strong,.geometry-curvature-readings dd,.geometry-hopf-readings dd) {
+  color: var(--paper-ink);
+}
+body[data-site-theme="russ-phelan"] :is(.cp-readings dt,.hp-readings dt,.cp-event-readings dt,.geometry-hopf-readings dt,.cp-panel > p,.hp-panel > p,.cp-panel .footer,.cp-main-legend > p,.cp-view-notes > p,.hp-view-notes > p,.cp-view-notes > summary,.hp-view-notes > summary,.hp-settings p,.geometry-loop-settings,.geometry-guide-settings,.geometry-hopf-settings,.geometry-loop-availability,.geometry-hopf-availability) {
+  color: var(--paper-muted);
+}
+body[data-site-theme="russ-phelan"] :is(#geometry-guide-explanation,#geometry-guide-observation,#geometry-loop-explanation,#geometry-loop-observation,#geometry-curvature-explanation,#geometry-curvature-observation,#geometry-hopf-explanation,#geometry-hopf-observation) {
+  font-family: var(--font-family-serif);
+  font-size: 16px;
+  line-height: 1.5;
+}
+body[data-site-theme="russ-phelan"] .geometry-tour-picker > summary {
+  color: var(--paper-ink);
+  background: var(--paper-surface);
+  border-color: var(--paper-control-border);
+  border-radius: var(--paper-radius);
+}
+body[data-site-theme="russ-phelan"] .geometry-tour-choices { box-shadow: none; }
+
+/* Keys remain flat layer toggles. Their scientific swatch colors are untouched. */
+body[data-site-theme="russ-phelan"] .geometry-scene-key button.geometry-scene-key-item,
+body[data-site-theme="russ-phelan"] .scene-legend .scene-key-list button.scene-legend-toggle {
+  color: var(--paper-ink) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+body[data-site-theme="russ-phelan"] .geometry-scene-key button.geometry-scene-key-item:hover,
+body[data-site-theme="russ-phelan"] .scene-legend .scene-key-list button.scene-legend-toggle:hover {
+  background: var(--paper-soft) !important;
+}
+body[data-site-theme="russ-phelan"] .geometry-scene-key button.geometry-scene-key-item[aria-pressed="false"],
+body[data-site-theme="russ-phelan"] .scene-legend .scene-key-list button.scene-legend-toggle[aria-pressed="false"] {
+  color: var(--paper-muted) !important;
+}
+body[data-site-theme="russ-phelan"] .geometry-layer-tools #geometry-restore-layers {
+  color: var(--paper-ink) !important;
+  background: var(--paper-surface) !important;
+  border-color: var(--paper-control-border) !important;
+}
+body[data-site-theme="russ-phelan"] .geometry-layer-tools #geometry-restore-layers:hover {
+  background: var(--paper-soft) !important;
+}
+
+/* Preserve slider/thumb hit areas; replace only their chrome colors. */
+body[data-site-theme="russ-phelan"] input[type="range"],
+body[data-site-theme="russ-phelan"] input:is([type="checkbox"],[type="radio"]) {
+  accent-color: var(--paper-accent);
+}
+body[data-site-theme="russ-phelan"] input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--paper-rule);
+  border-color: var(--paper-control-border);
+}
+body[data-site-theme="russ-phelan"] input[type="range"]::-moz-range-track {
+  background: var(--paper-rule);
+  border-color: var(--paper-control-border);
+}
+body[data-site-theme="russ-phelan"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--paper-accent);
+  border-color: var(--paper-on-accent);
+  box-shadow: 0 0 0 1px var(--paper-muted);
+}
+body[data-site-theme="russ-phelan"] input[type="range"]::-moz-range-thumb {
+  background: var(--paper-accent);
+  border-color: var(--paper-on-accent);
+  box-shadow: 0 0 0 1px var(--paper-muted);
+}
+body[data-site-theme="russ-phelan"] .geometry-stage > .geometry-scene-legend {
+  scrollbar-color: var(--paper-control-border) var(--paper-soft);
+}
+body[data-site-theme="russ-phelan"] .geometry-stage > .geometry-scene-legend::-webkit-scrollbar-track {
+  background: var(--paper-soft);
+}
+body[data-site-theme="russ-phelan"] .geometry-stage > .geometry-scene-legend::-webkit-scrollbar-thumb {
+  background: var(--paper-control-border);
+  border-color: var(--paper-soft);
+}
+body[data-site-theme="russ-phelan"] .geometry-skip-links a {
+  color: var(--paper-accent);
+  background: var(--paper-surface);
+  border-color: var(--paper-accent);
+}
+body[data-site-theme="russ-phelan"] :is(button,select,input,textarea,summary,a,canvas):focus-visible,
+body[data-site-theme="russ-phelan"] .geometry-skip-links a:focus {
+  outline-color: var(--paper-accent) !important;
+}
+@media (forced-colors: active) {
+  body[data-site-theme="russ-phelan"] :is(button,select,input,textarea,summary,a,canvas):focus-visible,
+  body[data-site-theme="russ-phelan"] .geometry-skip-links a:focus {
+    outline-color: Highlight !important;
+  }
+  body[data-site-theme="russ-phelan"] input[type="range"]::-webkit-slider-thumb {
+    background: Highlight;
+    border-color: Canvas;
+    box-shadow: 0 0 0 1px CanvasText;
+  }
+  body[data-site-theme="russ-phelan"] input[type="range"]::-moz-range-thumb {
+    background: Highlight;
+    border-color: Canvas;
+    box-shadow: 0 0 0 1px CanvasText;
+  }
+}

@@ -1,0 +1,247 @@
+/* Editorial layout and controls for the Paper & oxblood palette. */
+html {
+  background: var(--paper-page);
+}
+
+body {
+  height: auto;
+  padding: 0 1.25rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 400;
+  letter-spacing: -.015em;
+}
+
+header.header {
+  text-align: left;
+  padding: 2rem 0 1.35rem;
+  margin-bottom: 2rem;
+}
+
+header.header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 400;
+}
+
+header.header h1 a:hover,
+header.header h1 a:active {
+  color: var(--paper-accent);
+  border: 0;
+}
+
+header.header h2 {
+  color: var(--paper-muted);
+  font-size: 1rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  font-family: var(--font-family-sans);
+  font-size: .875rem;
+}
+
+nav a,
+nav a:visited {
+  display: inline-flex;
+  align-items: center;
+  padding: .25rem 0;
+  margin: 0;
+  color: var(--paper-muted);
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a:active,
+nav a[aria-current="page"] {
+  color: var(--paper-accent);
+  border-bottom-color: var(--paper-accent);
+  text-decoration: none;
+}
+
+main > article > h1 {
+  margin-top: 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--paper-accent);
+}
+
+main > img.small.left {
+  float: left;
+  width: 32%;
+  max-width: 220px;
+  margin: .35rem 1.5rem 1rem 0;
+}
+
+main > h2 {
+  clear: both;
+}
+
+main a,
+main a:visited {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+
+main a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 3px;
+  opacity: 1;
+}
+
+button,
+input[type="submit"],
+input[type="reset"],
+input[type="button"] {
+  border: 1px solid var(--paper-accent);
+}
+
+button:focus,
+button:enabled:hover,
+input[type="submit"]:focus,
+input[type="submit"]:enabled:hover,
+input[type="reset"]:focus,
+input[type="reset"]:enabled:hover,
+input[type="button"]:focus,
+input[type="button"]:enabled:hover,
+input[type="checkbox"]:focus,
+input[type="checkbox"]:enabled:hover,
+input[type="radio"]:focus,
+input[type="radio"]:enabled:hover {
+  opacity: 1;
+}
+
+button:enabled:hover,
+input[type="submit"]:enabled:hover,
+input[type="reset"]:enabled:hover,
+input[type="button"]:enabled:hover {
+  background: var(--paper-accent-hover);
+  border-color: var(--paper-accent-hover);
+}
+
+input, select, textarea {
+  color: var(--paper-ink);
+  background: var(--paper-surface);
+  border-color: var(--paper-control-border);
+  font: 1rem/1.5 var(--font-family-sans);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  appearance: auto;
+  accent-color: var(--paper-accent);
+}
+
+.home_posts {
+  clear: both;
+  margin-top: 2.5rem;
+}
+
+.home_posts__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .5rem;
+}
+
+.home_posts__title h2 {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 1.5rem;
+}
+
+.home_posts__meta {
+  padding: 0;
+  font: .8125rem var(--font-family-sans);
+  text-transform: none;
+}
+
+.items-list.content-medium {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.items-list :is(h1, h2, h3, h4, h5, h6) {
+  display: block;
+  margin: 2rem 0 .5rem;
+  padding: 0;
+  color: var(--paper-ink);
+  font-size: 1.4rem;
+}
+
+.items-list :is(ul, ol) {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.items-list :is(ul, ol) li {
+  padding: 1rem 0;
+}
+
+.items-list :is(ul, ol) li:nth-child(even) {
+  background: transparent;
+}
+
+.items-list :is(ul, ol) time {
+  display: block;
+  padding: 0;
+  margin-top: .3rem;
+  font: .75rem/1.5 var(--font-family-sans);
+}
+
+.items-list.blog-archive time {
+  margin: 0 0 .35rem;
+}
+
+.post-meta,
+.post-nav {
+  gap: .75rem;
+  flex-wrap: wrap;
+  font-size: .75rem;
+  text-transform: none;
+  opacity: 1;
+}
+
+footer.footer {
+  margin-top: 2.5rem;
+  padding: 1.25rem 0 1.75rem;
+  color: var(--paper-muted);
+  font-size: .75rem;
+}
+
+footer.footer nav {
+  margin-top: 0;
+}
+
+@media (max-width: 550px) {
+  body { padding: 0 1rem; }
+  header.header { padding-top: 1.5rem; margin-bottom: 1.5rem; }
+  main > img.small.left {
+    float: none;
+    display: block;
+    width: 11rem;
+    max-width: 60vw;
+    margin: 0 0 1.5rem;
+  }
+}
+
+@media (any-pointer: coarse) {
+  nav a,
+  summary,
+  button,
+  select {
+    min-height: 44px;
+  }
+}
