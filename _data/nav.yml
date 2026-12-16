@@ -1,8 +1,4 @@
-- title: About
-  url: /about/
-
-- title: Blog
-  url: /blog/
-
-- title: Styleguide
-  url: /styleguide/
+- title: Home
+  url: /
+- title: Visualizations
+  url: /morse-geodesics-lab/
