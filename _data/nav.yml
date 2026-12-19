@@ -1,6 +1,6 @@
 - title: Home
   url: /
+- title: Teaching
+  url: /teaching/
 - title: Visualizations
-  url: /morse-geodesics-lab/
-- title: Interactive geometry
-  url: /geodesic-geometry/
+  url: /visualizations/

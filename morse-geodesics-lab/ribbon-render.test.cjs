@@ -13,6 +13,65 @@ const fallbackRenderer=source.slice(source.indexOf('  function drawFallback('),s
 const downhillRenderer=source.slice(source.indexOf('  function drawDownhillGL('),source.indexOf('  function drawDownhillFallback('));
 const Views=require('./view-modes.js'),RibbonMesh=require('./jacobi-ribbon-mesh.js');
 
+function indexPalette(){
+  const helpers=source.slice(source.indexOf('  const clamp ='),source.indexOf('  const state ='));
+  const palette=source.slice(source.indexOf('  const maxColorIndex='),source.indexOf('  const scientific ='));
+  const legend={style:{}};
+  const document={querySelector(selector){assert.equal(selector,'.index-key>i');return legend;}};
+  const {color,cssColor}=vm.runInNewContext(helpers+palette+'\n({color,cssColor})',{document});
+  return {color,cssColor,gradient:legend.style.background};
+}
+
+test('WebGL, Canvas, chips and the legend share the fixed Morse index scale',()=>{
+  const {color,cssColor,gradient}=indexPalette();
+  const expected=['373984','2f4b95','265ca6','1d6cad','11779e','05818e','09897c','188e6a','279358','53903c',
+    '848b1f','b18507','c3790b','d56c0f','dc5b1a','d4452e','cd2e42','b52546','962244','771e42'];
+  const colors=expected.map((hex,index)=>{
+    const rgb=hex.match(/../g).map(channel=>parseInt(channel,16));
+    assert.deepEqual(Array.from(color(index),v=>Math.round(255*v)),rgb);
+    assert.equal(cssColor(index),'rgb('+rgb.join(',')+')');
+    return cssColor(index);
+  });
+  assert.equal(gradient,'linear-gradient(90deg,'+colors.join(',')+')');
+  assert.equal(cssColor(-1),colors[0]);
+  assert.equal(cssColor(24),colors[19]);
+});
+
+test('Morse index paths and swatches contrast with the paper independently of the text labels',()=>{
+  const {color}=indexPalette();
+  const luminance=rgb=>rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+    .reduce((sum,value,i)=>sum+value*[.2126,.7152,.0722][i],0);
+  const paper=luminance([255,254,250].map(v=>v/255));
+  for(let i=0;i<=19;i++){
+    const ink=luminance(color(i).map(v=>Math.round(v*255)/255));
+    assert.ok((paper+.05)/(ink+.05)>=3,'Low graphical contrast at index '+i);
+  }
+});
+
+test('Canvas grid strokes stay bounded and retain every triangle on a large mesh',()=>{
+  const draw=source.slice(source.indexOf('  function drawMeshLayersFallback('),source.indexOf('  function drawOperationLayersFallback('));
+  const counts=[];let faces=0;
+  const fallback={save(){},restore(){},beginPath(){faces=0;},moveTo(){},lineTo(){},closePath(){faces++;},stroke(){counts.push(faces);}};
+  const mesh={positions:new Float32Array(1025*9),normals:new Float32Array(1025*9)};
+  vm.runInNewContext(draw+'\ndrawMeshLayersFallback(mesh,0,.18);',{fallback,mesh,screenPoint:()=>({x:0,y:0,z:0})});
+  assert.equal(counts.reduce((sum,n)=>sum+n,0),1025);
+  assert.ok(counts.every(n=>n>0&&n<=256));
+});
+
+test('nearby event labels separate on a narrow timeline and return to one row when it widens',()=>{
+  const layout=source.slice(source.indexOf('  function layoutTimeline()'),source.indexOf('  function ribbonGeometry()'));
+  const focusData={events:[{s:40},{s:44},{s:70}],length:100};
+  const buttons=focusData.events.map(({s},event)=>({dataset:{event},style:{left:s+'%'}}));
+  const track={clientWidth:150,style:{},querySelectorAll:()=>buttons};
+  const arrange=vm.runInNewContext(layout+'\nlayoutTimeline',{focusData,$:()=>track});
+  arrange();
+  assert.deepEqual(buttons.map(b=>b.style.top),['3px','31px','3px']);
+  assert.deepEqual(buttons.map(b=>b.style.left),['40%','44%','70%']);
+  track.clientWidth=900;arrange();
+  assert.deepEqual(buttons.map(b=>b.style.top),['3px','3px','3px']);
+  assert.equal(track.style.height,'32px');
+});
+
 // Execute the real path draw calls and tube tessellation. Apply the vertex
 // shader's normal displacement before measuring thickness: a fake fixed path
 // depth would miss a selected tube being contracted into its translucent strip.
@@ -50,7 +109,7 @@ test('selected path retains its full tube thickness and clears the Jacobi ribbon
       const selectedTop=Math.max(...selected.vertices.map(p=>p[2]));
       const ordinaryTop=Math.max(...ordinary.vertices.map(p=>p[2]));
       assert.ok(selectedTop-ribbonTop>=ordinaryTop-ribbonTop-1e-8,'Selection must retain the visible clearance that All paths has above the ribbon.');
-      assert.ok(selectedTop>ribbonTop,'The gold centerline must extend above the translucent ribbon.');
+      assert.ok(selectedTop>ribbonTop,'The oxblood centerline must extend above the translucent ribbon.');
     }
   }
 });
@@ -85,8 +144,8 @@ function overlappingPixel(mode,{shell=null,opacity=1}={}){
 test('dim focus paths cannot depth-block the selected path, while the surface still occludes it',()=>{
   for(const shell of [null,.4,.2])for(const opacity of [1,.55]){
     const focus=overlappingPixel('focus',{shell,opacity}),solo=overlappingPixel('solo',{shell,opacity});
-    assert.equal(focus.value,solo.value,'Highlight selected must be as bright as Selected only at a context overlap.');
-    assert.equal(focus.value,shell===.2?opacity*.26+(1-opacity):1,'Only a foreground surface may tint or hide the selection.');
+    assert.equal(focus.value,solo.value,'Highlight selected must be as distinct as Selected only at a context overlap.');
+    assert.equal(focus.value,shell===.2?opacity*.94+(1-opacity)*(129/255):129/255,'Only a foreground surface may tint or hide the selection.');
     assert.equal(focus.calls.find(c=>c.item==='context').mask,true,'Context keeps its normal self-occlusion during its own color pass.');
     assert.equal(focus.calls.filter(c=>c.item==='depth-clear').length,1);
     assert.ok(focus.calls.findIndex(c=>c.item==='context')<focus.calls.findIndex(c=>c.item==='depth-clear'));
@@ -109,7 +168,7 @@ test('Canvas fallback keeps the selected stroke at least as wide as ordinary pat
       reducedPoints:curve=>curve.points,presentationOpacity:()=>1,screenPoint:p=>({x:p[0],y:p[1]}),cssColor:()=> '#abc'};
     vm.runInNewContext(fallbackRenderer+'\n drawFallback(paths,current);',{...context,paths:[chosen,other],current:chosen});
     assert.equal(strokes.length,2);
-    assert.equal(strokes[1].color,'#fff0c4','Paint the selected path last so later dim context strokes cannot cover it.');
+    assert.equal(strokes[1].color,'#813f49','Paint the selected path last so later dim context strokes cannot cover it.');
     assert.ok(strokes[1].width>=strokes[0].width,`Jacobi ${focusing}: the chosen stroke must not become thinner than context paths.`);
     assert.equal(strokes[1].alpha,1);
     assert.notEqual(strokes[1].color,strokes[0].color);
@@ -243,7 +302,7 @@ function hiddenPushPixel({rear=false,direction=1,type='hidden'}={}){
 
 test('hidden pushes keep occluded lobes faint, foreground lobes bright, and restore ordinary GL depth state',()=>{
   for(const direction of [1,2])for(const rear of [true,false]){
-    const result=hiddenPushPixel({rear,direction}),rgb=direction===2?[.72,.43,1]:[.30,.72,1];
+    const result=hiddenPushPixel({rear,direction}),rgb=direction===2?[120/255,60/255,178/255]:[20/255,104/255,160/255];
     const xray=result.calls.find(c=>c.item==='push'&&!c.depth),front=result.calls.find(c=>c.item==='push'&&c.depth);
     assert.ok(xray,'Higher-mode hidden lobes need a faint view through the shell.');
     assert.equal(xray.alpha,.18);assert.equal(xray.mask,false);assert.equal(xray.passes,true);

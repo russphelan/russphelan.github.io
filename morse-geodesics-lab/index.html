@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3ec">
-  <meta name="offline-release" content="afaf379ca23fc4b3f337">
+  <meta name="theme-color" content="#f8f5ef">
+  <meta name="offline-release" content="68c989a8c892bcfa140e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Geodesics">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <meta name="description" content="Compute and explore fixed-endpoint geodesics on surfaces inside simply connected four-manifolds, with a Morse-index cutoff.">
-  <title>Geodesics · hidden dimensions</title>
-  <link rel="stylesheet" href="./styles.css?v=index-reveal-hint-1">
-  <link rel="stylesheet" href="./downhill-controls.css?v=stable-field-scale-1">
-  <link rel="stylesheet" href="./surface-mode-comparison.css?v=surface-focus-1">
-  <link rel="stylesheet" href="./energy-landscape.css?v=radius-axis-1">
-  <link rel="stylesheet" href="./view-resize.css?v=push-framing-1">
-  <link rel="stylesheet" href="./neck-explanation.css?v=neck-linked-views-2">
-  <link rel="stylesheet" href="./offline-install.css?v=offline-1">
-  <link rel="stylesheet" href="./tablet-controls.css?v=surface-focus-1">
-  <link rel="stylesheet" href="./camera-navigation.css?v=touch-navigation-1">
+  <title>Geodesic Growth in Connected Sums of S² × S²</title>
+  <link rel="stylesheet" href="./styles.css?v=paper-oxblood-4">
+  <link rel="stylesheet" href="./downhill-controls.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./surface-mode-comparison.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./energy-landscape.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./view-resize.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./neck-explanation.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./offline-install.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./tablet-controls.css?v=paper-oxblood-2">
+  <link rel="stylesheet" href="./camera-navigation.css?v=paper-oxblood-2">
   <script defer src="./offline-install.js?v=offline-1"></script>
   <script defer src="./compact-collar.js?v=surface-traversal-1"></script>
   <script defer src="./surface.js?v=surface-traversal-1"></script>
@@ -35,14 +35,14 @@
   <script defer src="./camera.js?v=touch-navigation-1"></script>
   <script defer src="./camera-gestures.js?v=touch-navigation-1"></script>
   <script defer src="./surface-camera-controls.js?v=touch-navigation-1"></script>
-  <script defer src="./ambient-explorer.js?v=stability-pass-1"></script>
-  <script defer src="./hidden-cutaway.js?v=touch-navigation-1"></script>
+  <script defer src="./ambient-explorer.js?v=paper-oxblood-2"></script>
+  <script defer src="./hidden-cutaway.js?v=paper-oxblood-2"></script>
   <script defer src="./traversal-hold.js?v=traversal-focus-fix-1"></script>
   <script defer src="./surgery.js?v=compact-collar-3"></script>
   <script defer src="./surgery-preparation.js?v=compact-collar-3"></script>
   <script defer src="./surgery-motion.js?v=touch-navigation-1"></script>
   <script defer src="./neck-explanation-math.js?v=compact-collar-3"></script>
-  <script defer src="./neck-explanation.js?v=compact-collar-3"></script>
+  <script defer src="./neck-explanation.js?v=paper-oxblood-2"></script>
   <script defer src="./starter-data.js?v=compact-collar-3"></script>
   <script defer src="./catalogue-loader.js?v=compact-collar-3"></script>
   <script defer src="./search-store.js?v=automatic-search-1"></script>
@@ -61,25 +61,21 @@
   <script defer src="./variation-field.js?v=prominent-push-field-2"></script>
   <script defer src="./hidden-push-display.js?v=live-hidden-1"></script>
   <script defer src="./surface-push-display.js?v=live-hidden-1"></script>
-  <script defer src="./energy-landscape.js?v=hidden-push-directions-2"></script>
-  <script defer src="./surface-mode-comparison.js?v=surface-focus-1"></script>
+  <script defer src="./energy-landscape.js?v=paper-oxblood-2"></script>
+  <script defer src="./surface-mode-comparison.js?v=paper-oxblood-2"></script>
   <script defer src="./downhill-controls.js?v=maximum-push-1"></script>
   <script defer src="./view-resize.js?v=stability-review-1"></script>
   <script defer src="./neck-view-resize.js?v=neck-resize-5"></script>
   <script defer src="./jacobi-graph-scale.js?v=graph-zoom-1"></script>
   <script defer src="./surface-traversal.js?v=live-hidden-1"></script>
-  <script defer src="./app.js?v=touch-navigation-1"></script>
+  <script defer src="./app.js?v=paper-oxblood-4"></script>
 </head>
 <body>
   <a class="skip-link" href="#experiment-controls">Skip to experiment controls</a>
   <main class="page-shell">
     <header class="page-header">
-      <div>
-        <p class="eyebrow"><span aria-hidden="true"></span> Theorem B / A geodesic experiment</p>
-        <h1>Geodesics <span>· hidden dimensions</span></h1>
-        <p class="intro">Computed fixed-endpoint curves on a totally geodesic surface.</p>
-      </div>
-      <div class="header-note"><span class="status-dot" aria-hidden="true"></span> Real trajectories<br><span>inside a four-manifold</span></div>
+      <h1>Geodesic Growth in Connected Sums of <span class="manifold">S² × S²</span></h1>
+      <p class="intro">An interactive experiment based on Theorem B of my <a href="https://drive.google.com/file/d/1epZyffLbQPY77fLwmiFocob3yG8megk6/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">doctoral dissertation</a>. Compare geodesics between fixed endpoints as the number of summands increases from one to three.</p>
     </header>
 
     <div id="experiment-controls" class="experiment-bar" aria-label="Experiment controls">
@@ -95,8 +91,8 @@
         <div class="display-options">
           <div class="scene-options" role="group" aria-label="Scene layers">
             <label class="path-view-control" for="path-view"><span>Paths</span> <select id="path-view" aria-label="Geodesic view"><option value="all">All paths · full color</option><option value="focus">Highlight selected</option><option value="solo">Selected only</option></select></label>
-            <label><input type="checkbox" id="show-surface"> Surface</label>
-            <label><input type="checkbox" id="show-wire" checked> Surface grid</label>
+            <label><input type="checkbox" id="show-surface" checked> Surface</label>
+            <label><input type="checkbox" id="show-wire"> Surface grid</label>
             <label><input type="checkbox" id="show-focusing" aria-label="Jacobi ribbon and conjugate markers" checked> Jacobi fields</label>
             <label><input type="checkbox" id="dock-cutaway" aria-controls="hidden-neighborhood-details"> Cutaway beside torus</label>
           </div>
@@ -291,7 +287,7 @@
         <div><h3>How to read the theorem</h3><p>For S² × S² summands, Theorem B has d = 2 and r = 2. For N ≥ 1, its bound is dim H<sub>N</sub>(ΩX; ℚ) ≥ 2<sup>N+1</sup> with two summands, and ≥ 6 · 4<sup>N−1</sup> with three. Morse inequalities force at least that many index-N critical geodesics under the usual nondegeneracy assumptions. The computed subset need not contain every geodesic required by the theorem, and its count is not an exact Betti number.</p></div>
       </div>
     </details>
-    <footer class="page-footer"><span>Geodesics · hidden dimensions</span><span>Computed trajectories · selected subset</span></footer>
+    <footer class="page-footer"><span>Geodesic Growth in Connected Sums of <span class="manifold">S² × S²</span></span><span>Computed trajectories · selected subset</span></footer>
     <details id="offline-install" class="offline-install">
       <summary>Install &amp; use offline <span data-offline="badge" role="status">Checking…</span></summary>
       <div class="offline-install-body">

@@ -2,34 +2,34 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib');
 const out=path.join(__dirname,'icons');fs.mkdirSync(out,{recursive:true});
-const bg=[9,35,46],ops=[],TAU=2*Math.PI;
+const bg=[255,254,250],ops=[],TAU=2*Math.PI;
 const rgb=c=>'#'+c.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');
 function torus(u,v){const R=145,r=48,q=R+r*Math.cos(v),x=q*Math.cos(u),y=q*Math.sin(u),z=r*Math.sin(v);
  return {p:[256+x,263+.47*y-.883*z],depth:.883*y+.47*z,face:.883*Math.sin(u)*Math.cos(v)+.47*Math.sin(v),n:[Math.cos(u)*Math.cos(v),Math.sin(u)*Math.cos(v),Math.sin(v)]};}
 const quads=[];
 for(let i=0;i<96;i++)for(let j=0;j<40;j++){
  const u=TAU*i/96,v=TAU*j/40,pts=[torus(u,v),torus(u+TAU/96,v),torus(u+TAU/96,v+TAU/40),torus(u,v+TAU/40)],m=torus(u+Math.PI/96,v+Math.PI/40);
- const light=Math.max(0,.22*m.n[0]-.52*m.n[1]+.78*m.n[2]),shade=.23+.62*light;
- quads.push({kind:'polygon',points:pts.map(p=>p.p),color:[18+54*shade,60+116*shade,69+112*shade],depth:pts.reduce((s,p)=>s+p.depth,0)/4});
+ const light=Math.max(0,.22*m.n[0]-.52*m.n[1]+.78*m.n[2]),shade=.68+.30*light;
+ quads.push({kind:'polygon',points:pts.map(p=>p.p),color:[240*shade,228*shade,207*shade],depth:pts.reduce((s,p)=>s+p.depth,0)/4});
 }
 quads.sort((a,b)=>a.depth-b.depth);ops.push(...quads);
 for(let j=0;j<12;j++)for(let i=0;i<192;i++){
  const a=torus(TAU*i/192,TAU*j/12),b=torus(TAU*(i+1)/192,TAU*j/12);
- if((a.face+b.face)/2>.08)ops.push({kind:'line',points:[a.p,b.p],width:.72,color:[131,213,196],alpha:.34});
+ if((a.face+b.face)/2>.08)ops.push({kind:'line',points:[a.p,b.p],width:.72,color:[89,73,60],alpha:.34});
 }
 for(let i=0;i<32;i++)for(let j=0;j<96;j++){
  const a=torus(TAU*i/32,TAU*j/96),b=torus(TAU*i/32,TAU*(j+1)/96);
- if((a.face+b.face)/2>.08)ops.push({kind:'line',points:[a.p,b.p],width:.65,color:[131,213,196],alpha:.28});
+ if((a.face+b.face)/2>.08)ops.push({kind:'line',points:[a.p,b.p],width:.65,color:[89,73,60],alpha:.28});
 }
 const curve=Array.from({length:481},(_,i)=>{const u=-2.58+6.08*i/480;return torus(u,.18+1.35*(u+2.58));});
 for(let i=1;i<curve.length;i++){
  const a=curve[i-1],b=curve[i],front=(a.face+b.face)/2>-.08;
- ops.push({kind:'line',points:[a.p,b.p],width:front?4.8:2.3,color:[245,198,95],alpha:front?1:.44});
+ ops.push({kind:'line',points:[a.p,b.p],width:front?7:3,color:[129,63,73],alpha:front?1:.44});
 }
-for(const [p,color]of [[curve[0].p,[110,226,196]],[curve.at(-1).p,[255,222,152]]]){
+for(const [p,color]of [[curve[0].p,[25,107,96]],[curve.at(-1).p,[145,88,24]]]){
  ops.push({kind:'circle',point:p,radius:7.3,color:bg});ops.push({kind:'circle',point:p,radius:4.9,color});
 }
-const svg=['<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="A gold geodesic winding around a teal torus">',`<rect width="512" height="512" fill="${rgb(bg)}"/>`];
+const svg=['<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="An oxblood geodesic winding around a parchment-colored torus">',`<rect width="512" height="512" fill="${rgb(bg)}"/>`];
 for(const op of ops){const color=rgb(op.color),alpha=op.alpha??1;
  if(op.kind==='polygon')svg.push(`<polygon points="${op.points.map(p=>p.map(x=>x.toFixed(3)).join(',')).join(' ')}" fill="${color}"/>`);
  else if(op.kind==='line')svg.push(`<path d="M${op.points[0].join(',')}L${op.points[1].join(',')}" stroke="${color}" stroke-width="${op.width}" stroke-linecap="round" opacity="${alpha}"/>`);

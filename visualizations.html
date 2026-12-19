@@ -1,0 +1,38 @@
+---
+layout: default
+title: Visualizations
+permalink: /visualizations/
+description: Explore interactive geometry and geodesic growth in connected sums.
+---
+<style>
+.viz-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+.viz-list section{min-width:0;display:flex;flex-direction:column;margin:0;padding:0}
+.viz-list a.viz-open{display:block;text-decoration:none;color:#813f49}
+.viz-list img{display:block;width:100%;aspect-ratio:1.29;object-fit:contain;background:#fffefa;margin:0;border:1px solid #ded7cd;border-radius:6px}
+.viz-list h3{font:normal 1.35rem/1.2 Georgia,serif;color:inherit;margin:1rem 0 .55rem}
+.viz-list a:hover h3,.viz-list a:focus-visible h3{text-decoration:underline;text-underline-offset:4px}
+.viz-list a:hover img{border-color:#813f49}
+.viz-list p{margin:0 0 .9rem;line-height:1.5}
+.viz-list .try{padding-top:.7rem;border-top:1px solid #ded7cd;margin-top:auto;color:#564e46;font-size:.96rem}
+.viz-list .try strong{color:#813f49}
+@media(max-width:650px){.viz-list{grid-template-columns:1fr;gap:1.5rem}}
+</style>
+<article>
+<h2>Visualizations</h2>
+<div class="viz-list">
+<section>
+<a class="viz-open" href="/geodesic-geometry/">
+<img src="/assets/visualizations/klein.jpg" alt="The twist relation on the figure-eight immersion of the Klein bottle">
+<h3>Interactive Geometry ↗</h3></a>
+<p>Explore geodesics, Jacobi fields, cut loci, and homotopies in ten demonstrations, from the flat torus to the Hopf fibration.</p>
+<p class="try"><strong>Try this</strong> · Choose the Klein bottle’s figure-eight immersion, select “Loops and homotopies,” then click “Animate contraction” to watch the loop shrink to its starting point.</p>
+</section>
+<section>
+<a class="viz-open" href="/morse-geodesics-lab/">
+<img src="/assets/visualizations/growth.jpg" alt="A geodesic crossing two joined tori with a Jacobi ribbon and three conjugate points">
+<h3>Geodesic Growth in Connected Sums of <span style="white-space:nowrap">S² × S²</span> ↗</h3></a>
+<p>Explore a question from my dissertation. How does the number of geodesics between two points grow as we allow higher Morse indices?</p>
+<p class="try"><strong>Try this</strong> · Raise the Morse index slider to reveal more paths, then compare one and two summands. Select a geodesic with “Jacobi fields” checked. The green ribbon shows the magnitude of a Jacobi field along the surface. Where does it narrow to zero?</p>
+</section>
+</div>
+</article>

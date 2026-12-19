@@ -54,7 +54,7 @@ test('promotion of a faded piece into the stable shell is visually continuous',(
 });
 
 test('shell opacity, disc color, and ring visibility meet the ordinary view at both handoffs',()=>{
- const v=fixture([]),base=[.26,.55,.58];
+ const v=fixture([]),base=[.94,.895,.81];
  v.operation.plan.sample=()=>({pieces:[piece('retained',.7,1,.4),piece('removedOld',.6,1,.4)],joinProgress:0});
  // Restore the real surgeryFrame instead of the pixel fixture's descriptor.
  vm.runInNewContext(renderer,v.context);

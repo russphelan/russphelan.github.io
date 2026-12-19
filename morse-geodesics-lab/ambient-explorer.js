@@ -9,7 +9,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const TAU=2*Math.PI,HALF_PI=Math.PI/2;
-  const COLORS={surface:'#67e5c3',a:'#f4ba71',b:'#c4abff',text:'#d7e9e4',muted:'#9ebbc1'};
+  const COLORS={surface:'#196b60',a:'#915818',b:'#78559c',text:'#302d2a',muted:'#6a625a',paper:'#fffefa',page:'#f8f5ef'};
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const wrap=x=>((x%TAU)+TAU)%TAU;
   function finite(...values){if(!values.every(Number.isFinite))throw new RangeError('Finite product coordinates required.');}
@@ -118,17 +118,20 @@
       c.beginPath();points.forEach((p,i)=>{const q=project(p);if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);});c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dashed?[3,4]:[]);c.stroke();c.setLineDash([]);
     }
     function marker(point,project,color,hollow=false){
-      const p=project(point);c.beginPath();c.arc(p.x,p.y,hollow?4:5,0,TAU);c.fillStyle=hollow?'#102d3a':color;c.fill();c.lineWidth=1.5;c.strokeStyle=hollow?color:'#effff5';c.stroke();
+      const p=project(point);c.beginPath();c.arc(p.x,p.y,hollow?4:5,0,TAU);c.fillStyle=hollow?COLORS.paper:color;c.fill();c.lineWidth=1.5;c.strokeStyle=hollow?color:COLORS.paper;c.stroke();
     }
-    function text(value,x,y,color=COLORS.text,size=11){c.fillStyle=color;c.font=size+'px system-ui, sans-serif';c.textAlign='center';c.fillText(value,x,y);}
-    function drawSphere(center,radius,which){
+    function text(value,x,y,color=COLORS.text,size=11,maxWidth=Infinity){
+      c.fillStyle=color;c.font=size+'px system-ui, sans-serif';c.textAlign='center';
+      if(Number.isFinite(maxWidth))c.fillText(value,x,y,maxWidth);else c.fillText(value,x,y);
+    }
+    function drawSphere(center,radius,which,labelWidth){
       const project=projection(center,radius),color=which==='a'?COLORS.a:COLORS.b,index=which==='a'?0:1;
       const background=c.createRadialGradient(center[0]-radius*.3,center[1]-radius*.35,0,center[0],center[1],radius);
-      background.addColorStop(0,'#285360');background.addColorStop(1,'#102b38');c.fillStyle=background;c.beginPath();c.arc(...center,radius,0,TAU);c.fill();c.strokeStyle='#8ab7b84d';c.lineWidth=1;c.stroke();
+      background.addColorStop(0,COLORS.paper);background.addColorStop(1,'#dfd5c7');c.fillStyle=background;c.beginPath();c.arc(...center,radius,0,TAU);c.fill();c.strokeStyle='#8a7c70';c.lineWidth=1;c.stroke();
       const geometry=staticGeometry();
-      for(const points of geometry.latitudes)path(points,project,'#91adb629',.8);
-      for(const points of geometry.longitudes)path(points,project,'#91adb629',.8);
-      path(geometry.equator,project,COLORS.surface+'a0',1.5,true);
+      for(const points of geometry.latitudes)path(points,project,'#6a625a65',.9);
+      for(const points of geometry.longitudes)path(points,project,'#6a625a65',.9);
+      path(geometry.equator,project,COLORS.surface,1.8,true);
       if(state.mode==='loop'){
         if(state.cycle===which){
           if(state.contraction<1)path(Array.from({length:121},(_,i)=>loopPair(TAU*i/120,state.contraction,state.cycle,which==='a'?state.v:state.u)[index]),project,color,3);
@@ -139,39 +142,39 @@
         if(latitude!==0)path(Array.from({length:61},(_,i)=>spherePoint(longitude,latitude*i/60)),project,color+'a0',2);
         marker(spherePoint(longitude,latitude),project,color);
       }
-      text(which==='a'?'First sphere':'Second sphere',center[0],center[1]-radius-18,color,12);
-      text(state.mode==='loop'?(state.cycle===which?(state.contraction>=1?'Loop → one point':'Loop shrinks off the equator'):'The other position stays fixed'):(which==='a'?'First choice':'Second choice'),center[0],center[1]+radius+22,COLORS.muted,10);
+      text(which==='a'?'First sphere':'Second sphere',center[0],center[1]-radius-12,color,13,labelWidth);
+      text(state.mode==='loop'?(state.cycle===which?(state.contraction>=1?'Loop → one point':'Loop shrinks off the equator'):'The other position stays fixed'):(which==='a'?'First choice':'Second choice'),center[0],center[1]+radius+17,COLORS.muted,11,labelWidth);
     }
     function drawTorus(center,radius){
       const project=projection(center,radius/1.8),geometry=staticGeometry();
       const faces=geometry.torusFaces.map(face=>{const p=face.points.map(project);return {p,z:p.reduce((s,q)=>s+q.z,0)/4,shade:face.shade};});
       faces.sort((a,b)=>a.z-b.z);
-      for(const face of faces){c.beginPath();face.p.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=`rgba(82,168,153,${face.shade})`;c.fill();}
-      for(const points of geometry.torusGuides)path(points,project,'#92e3c72b',.7);
+      for(const face of faces){c.beginPath();face.p.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=`rgba(188,168,144,${face.shade})`;c.fill();}
+      for(const points of geometry.torusGuides)path(points,project,'#6a625a85',1);
       if(state.mode==='points')marker(torusPoint(state.u,state.v),project,COLORS.surface,!onTorus());
       else{
         const curve=Array.from({length:121},(_,i)=>state.cycle==='a'?torusPoint(TAU*i/120,state.v):torusPoint(state.u,TAU*i/120));
-        path(curve,project,onTorus()?(state.cycle==='a'?COLORS.a:COLORS.b):'#b5d4c85c',onTorus()?3:1.5,!onTorus());
+        path(curve,project,onTorus()?(state.cycle==='a'?COLORS.a:COLORS.b):COLORS.text+'b8',onTorus()?3:1.8,!onTorus());
       }
-      text('The visible torus',center[0],center[1]-radius-18,COLORS.surface,12);
-      text(onTorus()?(state.mode==='loop'?'Original loop on the torus':'One point = two equator positions'):(state.mode==='loop'?'Dashed: original loop only':'Hollow: equator reference only'),center[0],center[1]+radius+22,COLORS.muted,10);
+      text('The visible torus',center[0],center[1]-radius-12,COLORS.surface,13);
+      text(onTorus()?(state.mode==='loop'?'Original loop on the torus':'One point = two equator positions'):(state.mode==='loop'?'Dashed: original loop only':'Hollow: equator reference only'),center[0],center[1]+radius+17,COLORS.muted,11,center[0]*1.8);
     }
     function draw(){
       if(!c||!active())return;
       const box=canvas.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height),ratio=Math.min(win.devicePixelRatio||1,2);
       if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
       c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
-      const background=c.createLinearGradient(0,0,w,h);background.addColorStop(0,'#0b2432');background.addColorStop(1,'#123a45');c.fillStyle=background;c.fillRect(0,0,w,h);
+      const background=c.createLinearGradient(0,0,w,h);background.addColorStop(0,COLORS.paper);background.addColorStop(1,COLORS.page);c.fillStyle=background;c.fillRect(0,0,w,h);
       if(w>=650){
         const radius=Math.max(20,Math.min(w/9.2,(h-96)/2)),y=h*.5;
-        drawTorus([w*.18,y],radius);drawSphere([w*.52,y],radius,'a');drawSphere([w*.83,y],radius,'b');
+        drawTorus([w*.18,y],radius);drawSphere([w*.52,y],radius,'a',w*.28);drawSphere([w*.83,y],radius,'b',w*.28);
         text('↔',w*.355,y,COLORS.muted,23);text('×',w*.675,y,COLORS.muted,21);
       }else{
         const radius=Math.max(20,Math.min(w*.205,(h-116)/4)),top=h*.235,bottom=h*.70;
-        drawTorus([w*.5,top],radius*.95);drawSphere([w*.26,bottom],radius,'a');drawSphere([w*.74,bottom],radius,'b');
+        drawTorus([w*.5,top],radius*.95);drawSphere([w*.26,bottom],radius,'a',w*.46);drawSphere([w*.74,bottom],radius,'b',w*.46);
         text('×',w*.5,bottom,COLORS.muted,20);
       }
-      text('Drag to turn this diagram · arrow keys · Home resets',w/2,h-9,'#9ebbc1',9);
+      text('Drag to turn this diagram · arrow keys · Home resets',w/2,h-9,COLORS.muted,11,Math.max(1,w-16));
     }
     function tick(now){
       frame=0;if(!state.playing||!active()){lastTime=0;return;}

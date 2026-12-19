@@ -118,8 +118,8 @@ test('two actual coefficient patterns share a fixed interval and common physical
  assert.equal(v.seeks.length,0);assert.equal(v.calls.length,2);assert.equal(second.comparison,true);
  assert.notEqual(first.result.length.length,second.result.length.length,'Different finite curves have separately measured lengths.');
  const chart=v.charts.at(-1);assert.equal(chart.comparisonKind,'modes');assert.equal(chart.curves.length,2);
- assert.equal(chart.curves[1].color,'#8c6c1d');assert.equal(v.nodes['result-two'].style.color,chart.curves[1].color);
- assert.match(v.nodes.shapes.innerHTML,/gold: mode 2/);assert.match(v.nodes.shapes.innerHTML,/stroke="#8c6c1d"/);
+ assert.equal(chart.curves[1].color,'#795b0c');assert.equal(v.nodes['result-two'].style.color,chart.curves[1].color);
+ assert.match(v.nodes.shapes.innerHTML,/gold: mode 2/);assert.match(v.nodes.shapes.innerHTML,/stroke="#795b0c"/);
  assert.doesNotMatch(v.nodes.shapes.innerHTML,/purple: mode 2|#8a6ab0/);
  assert.equal(chart.maxAmplitude,.08);assert.equal(chart.activeKey,'mode-2');assert.equal(chart.axisMode,'signed');
  assert.ok(chart.curves.every(curve=>curve.samples[0].amplitude===-.08&&curve.samples.at(-1).amplitude===.08));

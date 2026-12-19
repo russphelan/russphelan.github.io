@@ -1,25 +1,34 @@
 ---
-layout: page
+layout: default
 title: Russ Phelan
 ---
 
+<article markdown="1">
 <div class="home-intro">
   <img class="home-portrait" src="{{ '/assets/images/russ-phelan.jpg' | relative_url }}" alt="Russ Phelan" width="836" height="836">
-  <p>I recently completed my doctoral work in mathematics at UC Riverside. I study how the topology of a manifold constrains its geometry and dynamics, using rational homotopy theory to understand the growth of loop-space homology and its relation to geodesics and curvature. Before UC Riverside, I earned bachelor's degrees in mathematics and physics at the University of Massachusetts Amherst.</p>
+  <p>I recently defended my doctoral dissertation in mathematics at the University of California, Riverside, where I worked under the supervision of Dr. Fred Wilhelm. My dissertation committee has approved it. Before that, I earned a B.S. in physics and a B.S. in mathematics at UMass Amherst.</p>
+  <p>I am seeking a postdoctoral position beginning in fall 2027.</p>
+  <p>My research interests lie broadly in geometry and topology. I am particularly interested in using techniques from homotopy theory to study geometric problems, as well as in the topology of spaces of geometric objects, such as configuration spaces and spaces of embeddings.</p>
+  <p>Much of my work so far has been concerned with the relationship between curvature and topology in Riemannian geometry. In my dissertation, I use rational homotopy theory to obtain lower bounds on the growth of loop space Betti numbers of connected sums and apply these bounds to questions about positive sectional curvature and pinching.</p>
 </div>
 
-## Interactive visualizations
-
-[Explore Interactive Geometry]({{ '/geodesic-geometry/' | relative_url }}), with demonstrations of geodesics, Jacobi fields, cut loci, and homotopies.
-
-[Open the Morse Geodesics Lab]({{ '/morse-geodesics-lab/' | relative_url }}). The lab lets you explore geodesics on surfaces and compare variations visible on the surface with those in the ambient manifold.
+<p><a href="Russell-Phelan-CV.pdf">Curriculum vitae (PDF)</a> · <span style="display:inline-block">Email: rphel001 at ucr dot edu</span></p>
 
 ## Research
 
-My dissertation, *Lie Models, Loop Space Growth, and Curvature Pinching in Connected Sums*, uses Lie models from rational homotopy theory to study loop-space growth on connected sums.
+Dissertation: <a href="https://drive.google.com/file/d/1epZyffLbQPY77fLwmiFocob3yG8megk6/view?usp=drivesdk">*Lie Models, Loop Space Growth, and Curvature Pinching in Connected Sums*</a>
 
-- Hasan M. El-Hasan, Russell Phelan, and Frederick Wilhelm, [*Do Riemannian Submersions Preserve Positive Intermediate Ricci Curvature?*](https://link.springer.com/article/10.1007/s12220-025-02272-1), *Journal of Geometric Analysis* **36** (2026), article 25.
+- Hasan M. El-Hasan, Russell Phelan, and Frederick Wilhelm, [*Do Riemannian Submersions Preserve Positive Intermediate Ricci Curvature?*](https://arxiv.org/abs/2507.17839), *Journal of Geometric Analysis* **36** (2026), [article 25](https://link.springer.com/article/10.1007/s12220-025-02272-1).
 
-## Contact
+<h2 id="other-interests">Other interests</h2>
 
-Email: rphel001 at ucr dot edu
+<ul style="list-style:disc outside;padding-left:1.5em">
+  <li style="display:list-item;margin-bottom:1em">My undergraduate studies in physics have continued to shape the questions I ask as a mathematician. I’m especially interested in how geometry and topology can help us understand the mathematical foundations of classical mechanics, electromagnetism, and general relativity.</li>
+  <li style="display:list-item;margin-bottom:1em">I’m excited by the role AI can play in mathematical discovery, including in the creative work of finding a proof. For me, using these tools responsibly means working through the arguments myself until I can explain both why they work and what they tell us.</li>
+  <li style="display:list-item;margin-bottom:1em"><a href="https://www.youtube.com/watch?v=suIHOhNhgao">OpenAI’s Skydive demo</a> got me interested in how to dictate LaTeX unambiguously. Take <a href="https://www.isca-archive.org/speechprosody_2014/phelan14_speechprosody.pdf#page=1">Michael Phelan’s example</a>, “the square root of sixteen over A plus twelve.” Where does the square root end?
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.5em 2em;margin:1.5em 0;font-size:1.15em"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle displaystyle="true"><mfrac><msqrt><mn>16</mn></msqrt><mi>A</mi></mfrac><mo>+</mo><mn>12</mn></mstyle></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle displaystyle="true"><msqrt><mfrac><mn>16</mn><mi>A</mi></mfrac></msqrt><mo>+</mo><mn>12</mn></mstyle></math><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mstyle displaystyle="true"><msqrt><mfrac><mn>16</mn><mi>A</mi></mfrac><mo>+</mo><mn>12</mn></msqrt></mstyle></math></div></li>
+</ul>
+
+
+
+</article>

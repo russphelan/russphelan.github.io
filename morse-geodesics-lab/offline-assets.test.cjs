@@ -65,7 +65,10 @@ test('installation metadata and correctly sized Home Screen icons belong to the 
   const app=JSON.parse(read('manifest.webmanifest'));
   for(const property of ['id','start_url','scope'])assert.equal(app[property],'./',property);
   assert.equal(app.display,'standalone');assert.equal(app.orientation,undefined);
-  assert.equal(app.theme_color,'#f6f3ec');assert.equal(app.background_color,'#f6f3ec');included('./manifest.webmanifest');
+  const paper=read('styles.css').toString().match(/--paper-page:\s*(#[\da-f]{6});/)?.[1];
+  assert.equal(paper,'#f8f5ef');
+  assert.equal(html.match(/<meta name="theme-color" content="([^"]+)"/)?.[1],paper);
+  assert.equal(app.theme_color,paper);assert.equal(app.background_color,paper);included('./manifest.webmanifest');
   const icons=[...app.icons,{src:'./icons/apple-touch-icon.png',sizes:'180x180',type:'image/png'}];
   assert.deepEqual(app.icons.map(icon=>icon.sizes).sort(),['192x192','512x512']);
   for(const icon of icons){

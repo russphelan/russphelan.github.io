@@ -12,7 +12,7 @@
   if(root)root.GeodesicHiddenCutaway=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Jacobi){
   'use strict';
-  const TAU=2*Math.PI,COLORS={a:'#f4ba71',b:'#c4abff',surface:'#67e5c3',deformed:'#6de8ff',direction1:'#4db8ff',direction2:'#b86eff',text:'#daeee7',muted:'#9bb9bd'};
+  const TAU=2*Math.PI,COLORS={a:'#915818',b:'#78559c',surface:'#196b60',deformed:'#006e82',direction1:'#1468a0',direction2:'#783cb2',text:'#302d2a',muted:'#6a625a',paper:'#fffefa',page:'#f8f5ef'};
   const finiteColor=study=>study?.hiddenDirection===1?COLORS.direction1:study?.hiddenDirection===2?COLORS.direction2:COLORS.deformed;
   const DEFAULT_SPIN=-.75,DEFAULT_TILT=.66,STUDY_SPIN=.8;
   // Allocate the finite study's frame using one fixed physical reference push.
@@ -124,7 +124,7 @@
     root.innerHTML=`
       <div class="cutaway-topline"><h3>Two ways off the surface</h3><p>The selected geodesic is straightened into the centerline. Amber and purple separations spread out in two independent directions and return to that line at a hidden focus.</p></div>
       <div class="cutaway-visual"><canvas class="cutaway-canvas" data-cutaway="canvas" width="1100" height="330" tabindex="0" role="img" aria-label="Select a geodesic to reveal its hidden-neighborhood cutaway."></canvas></div>
-      <div class="cutaway-legend"><span class="cutaway-a">Off surface A · J₁</span><span class="cutaway-b">Off surface B · J₂</span><span class="cutaway-center">Centerline · selected geodesic</span><span>Two independent fields; extra fan strands are combinations, dashed strands are opposite signs.</span><span>Bright: passed · faint: ahead.</span><span>Faint discs and dashed rings are fixed coordinate guides.<span data-cutaway="field-ring-legend"> The colored field ring collapses at a hidden focus.</span></span></div>
+      <div class="cutaway-legend"><span class="cutaway-a">Off surface A · J₁</span><span class="cutaway-b">Off surface B · J₂</span><span class="cutaway-center">Centerline · selected geodesic</span><span>Two independent fields; extra fan strands are combinations, dashed strands are opposite signs.</span><span>Dark segments have been passed. Lighter segments lie ahead.</span><span>Faint discs and dashed rings are fixed coordinate guides.<span data-cutaway="field-ring-legend"> The colored field ring collapses at a hidden focus.</span></span></div>
       <div class="cutaway-controls"><button type="button" data-cutaway="play" aria-pressed="false">Play traversal</button><label class="cutaway-position-control" for="${prefix}position">Position along the selected geodesic <output data-cutaway="position-value">—</output><input id="${prefix}position" data-cutaway="position" type="range" min="0" max="100000" step="1" value="0"></label><label class="cutaway-gain-control" for="${prefix}gain">Magnification <output data-cutaway="gain-value">1.00×</output><input id="${prefix}gain" data-cutaway="gain" type="range" min="40" max="200" step="5" value="100"></label><button type="button" data-cutaway="reset">Reset cutaway view</button></div>
       <div class="cutaway-events" data-cutaway="events" role="group" aria-label="Inspect an off-surface conjugate point"></div>
       <p class="cutaway-readout" data-cutaway="readout" role="status" aria-live="polite">Select a geodesic in the picker above.</p>
@@ -232,12 +232,12 @@
           `The segment from x to ${end} has both endpoints pinned. Its surface deformation is shown on the torus; this cutaway marks the studied segment.`;
         if(study.type==='hidden'&&!deformation)message=`The segment from x to ${end} has both endpoints pinned. The finite hidden push${study.hiddenDirection?' in direction '+study.hiddenDirection:''} is not yet available; faint strands show the Jacobi fields.`;
         $('scale').textContent=study.type==='hidden'?
-          'The bright curve uses actual normal coordinates (y₁, y₂), with the labelled drawing magnification. Its ambient length is measured in the chosen tube metric, not from the length of this straightened picture.':
+          'The solid curve uses actual normal coordinates (y₁, y₂), with the labelled drawing magnification. Its ambient length is measured in the chosen tube metric, not from the length of this straightened picture.':
           'Forward motion and two off-surface coordinates are shown here. The sideways surface push appears in the main surface view.';
         canvas.setAttribute('aria-label',message+' '+navigationInstruction());
       }
       $('note').textContent=study?
-        'The bright finite push and its length measurement belong to the local metric neighborhood. Faint amber and purple strands show infinitesimal Jacobi fields for context. The coordinates straighten the original path and magnify transverse motion; drawing lengths are not manifold lengths.':DEFAULT_NOTE;
+        'The finite push and its length measurement belong to the local metric neighborhood. Faint amber and purple strands show infinitesimal Jacobi fields for context. The coordinates straighten the original path and magnify transverse motion; drawing lengths are not manifold lengths.':DEFAULT_NOTE;
       // Only announce meaningful descriptions, not a repeated identical event.
       if($('readout').textContent!==message)$('readout').textContent=message;
     }
@@ -288,15 +288,15 @@
       const box=canvas.getBoundingClientRect(),w=Math.max(1,box.width),h=Math.max(1,box.height),ratio=Math.min(win.devicePixelRatio||1,2);
       if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
       c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
-      const background=c.createLinearGradient(0,0,w,h);background.addColorStop(0,'#0a2331');background.addColorStop(1,'#153c47');c.fillStyle=background;c.fillRect(0,0,w,h);
-      c.font='10px system-ui, sans-serif';c.fillStyle=COLORS.muted;c.textAlign='left';
+      const background=c.createLinearGradient(0,0,w,h);background.addColorStop(0,COLORS.paper);background.addColorStop(1,COLORS.page);c.fillStyle=background;c.fillRect(0,0,w,h);
+      c.font=w<330?'10px system-ui, sans-serif':'11px system-ui, sans-serif';c.fillStyle=COLORS.muted;c.textAlign='left';
       c.fillText(transition?(viewTarget.local?'ZOOMING TO PINNED SEGMENT · x → p(T)':'RETURNING TO WHOLE PATH'):
         study?.type==='hidden'?deformation?`FINITE HIDDEN PUSH${study.hiddenDirection?' · direction '+study.hiddenDirection:''} · transverse ×${(gain*study.magnification).toFixed(1)}`:'PINNED STUDY SEGMENT · hidden push pending':
-        study?'PINNED STUDY SEGMENT · surface push in main view':'LOCAL COORDINATE CUTAWAY · (s, y₁, y₂)',12,20);
+        study?'PINNED STUDY SEGMENT · surface push in main view':'LOCAL COORDINATE CUTAWAY · (s, y₁, y₂)',12,20,Math.max(1,w-24));
       if(!context.data||!profile){
-        c.font='12px system-ui, sans-serif';c.textAlign='center';c.fillStyle=COLORS.text;
-        c.fillText(context.error?'This cutaway is waiting for a geodesic.':'Select a geodesic above.',w/2,h/2-6);
-        c.fillText(context.error?'See the message below.':'Its two off-surface fields will appear here.',w/2,h/2+14);return;
+        c.font="15px Georgia, 'Iowan Old Style', Baskerville, 'Times New Roman', serif";c.textAlign='center';c.fillStyle=COLORS.text;
+        c.fillText(context.error?'This cutaway is waiting for a geodesic.':'Select a geodesic above.',w/2,h/2-6,Math.max(1,w-24));
+        c.fillText(context.error?'See the message below.':'Its two off-surface fields will appear here.',w/2,h/2+14,Math.max(1,w-24));return;
       }
       const data=context.data,current=fieldState(data,context.position),project=frame(w,h);
       const finite=frameDeformation?.type==='hidden'&&frameDeformation.T===frameStudy?.T?frameDeformation:null;
@@ -327,36 +327,54 @@
         c.beginPath();for(let i=0;i<=64;i++){const a=TAU*i/64,p=project(point(s,r*Math.cos(a),r*Math.sin(a)));if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);}
         if(fill){c.fillStyle=color;c.fill();}else{c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dashed?[3,5]:[]);c.stroke();c.setLineDash([]);}
       };
+      // Draw labels after the curves. A narrow paper keyline keeps the glyphs
+      // legible where a projected strand or an arrow crosses the lettering.
+      const labels=[];
       const text=(value,p,color=COLORS.text,align='center',dy=0,edge=false)=>{
         const q=project(p),width=c.measureText(value).width;
         // Tail annotations leave with their points instead of collecting at an edge.
         if(!edge&&(q.x<0||q.x>w))return;
         const left=align==='right'?12+width:align==='center'?12+width/2:12;
         const right=align==='left'?w-12-width:align==='center'?w-12-width/2:w-12;
-        c.fillStyle=color;c.textAlign=align;c.fillText(value,clamp(q.x,left,right),clamp(q.y+dy,34,h-28));
+        const x=clamp(q.x,left,right),start=x-(align==='right'?width:align==='center'?width/2:0);
+        let y=clamp(q.y+dy,34,h-28);
+        const free=at=>labels.every(l=>Math.abs(l.y-at)>=14||l.end+3<start||l.start>start+width+3);
+        if(!free(y))y=[y+15,y-15,y+30,y-30].find(at=>at>=34&&at<=h-28&&free(at))??y;
+        labels.push({value,x,y,start,end:start+width,align,color,alpha:c.globalAlpha});
       };
       // Faint coordinate guides are independent of the fields and stay open at
       // a focus; colored traces and the solid traveler ring carry field sizes.
       c.globalAlpha=1-.78*local;
-      for(const fraction of [0,.25,.5,.75,1])ring(fraction*interval,gain,'#a9c8c61b',.8,true);
-      line(point(0,0,0),point(displayEnd,0,0),'#a7d8cb70',1.2,true);
-      line(point(0,0,0),point(current.s,0,0),'#dff9e9',2);
+      for(const fraction of [0,.25,.5,.75,1])ring(fraction*interval,gain,'#8a7c7066',1,true);
+      line(point(0,0,0),point(displayEnd,0,0),COLORS.surface+'b8',1.4,true);
+      line(point(0,0,0),point(current.s,0,0),COLORS.surface,2.2);
       const all=[...profile.samples.filter(p=>p.s<=displayEnd),fieldState(data,displayEnd),current].sort((a,b)=>a.s-b.s).filter((p,i,a)=>!i||p.s>a[i-1].s);
       // Fixed launch angles keep signed identity through a focus. In
       // particular the solid positive axes exchange sides with dashed negatives.
       for(const angle of [Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4])for(let i=1;i<all.length;i++){
         const a=all[i-1],b=all[i],ra=displacement(a.h),rb=displacement(b.h);
-        line(point(a.s,ra*Math.cos(angle),ra*Math.sin(angle)),point(b.s,rb*Math.cos(angle),rb*Math.sin(angle)),b.s<=current.s?'#b2d9ce4a':'#a3c5c320',.8);
+        line(point(a.s,ra*Math.cos(angle),ra*Math.sin(angle)),point(b.s,rb*Math.cos(angle),rb*Math.sin(angle)),b.s<=current.s?'#6a625a70':'#6a625a42',.9);
       }
-      for(const [axis,color]of [[0,COLORS.a],[1,COLORS.b]])for(const sign of [-1,1])for(let i=1;i<all.length;i++){
-        const a=all[i-1],b=all[i],ra=sign*displacement(a.h),rb=sign*displacement(b.h);
-        line(point(a.s,axis===0?ra:0,axis===1?ra:0),point(b.s,axis===0?rb:0,axis===1?rb:0),color+(b.s<=current.s?'e6':'48'),sign===1?2.3:1.4,sign<0);
+      // Stroke continuous paths on either side of the traveler. Restarting
+      // the dash pattern at each sample makes negative strands solid on phones.
+      for(const [axis,color]of [[0,COLORS.a],[1,COLORS.b]])for(const sign of [-1,1]){
+        c.lineWidth=sign===1?2.3:1.4;c.setLineDash(sign<0?[4,5]:[]);c.beginPath();
+        for(let i=0;i<all.length;i++){
+          const {s,h}=all[i],r=sign*displacement(h),p=project(point(s,axis===0?r:0,axis===1?r:0));
+          if(!i){c.moveTo(p.x,p.y);continue;}
+          c.lineTo(p.x,p.y);
+          if(s===current.s||i===all.length-1){
+            c.strokeStyle=color+(s<=current.s?'ff':'b8');c.stroke();
+            c.beginPath();c.moveTo(p.x,p.y);
+          }
+        }
+        c.setLineDash([]);
       }
       for(const e of profile.events){
         c.globalAlpha=(1-.78*local)*(frameStudy&&e.s>frameStudy.T+rounding(data)?1-local:1);
         if(!c.globalAlpha)continue;
         const p=project(point(e.s,0,0));c.beginPath();c.arc(p.x,p.y,3.5,0,TAU);c.fillStyle=COLORS.a;c.fill();
-        text(e.endpoint?'nullity 2':'+2',point(e.s,0,0),e.endpoint?'#d6c3ff':COLORS.a,'center',23);
+        text(e.endpoint?'nullity 2':'+2',point(e.s,0,0),e.endpoint?COLORS.b:COLORS.a,'center',23);
       }
       for(const e of data.events||[])if(e.surface&&!e.hidden){
         c.globalAlpha=(1-.78*local)*(frameStudy&&e.s>frameStudy.T+rounding(data)?1-local:1);
@@ -365,23 +383,24 @@
       if(local<1){
         c.globalAlpha=1-local;
         const radial=displacement(current.h);
-        ring(current.s,gain*1.1,'#d1e6de12',1,false,true);
-        ring(current.s,Math.abs(radial),'#edf7e680',1.7);
+        ring(current.s,gain*1.1,'#813f490d',1,false,true);
+        ring(current.s,Math.abs(radial),'#813f49c0',1.7);
         for(const [axis,color,label]of [[0,COLORS.a,'Off surface A'],[1,COLORS.b,'Off surface B']]){
           const tip=point(current.s,axis===0?radial:0,axis===1?radial:0),p=project(tip);
           line(point(current.s,0,0),tip,color,3);c.beginPath();c.arc(p.x,p.y,4,0,TAU);c.fillStyle=color;c.fill();
           const guide=point(current.s,axis===0?gain*1.32:0,axis===1?gain*1.32:0);
           text(label,guide,color,axis===0?'right':'left',axis===0?-9:14);
         }
-        const traveler=project(point(current.s,0,0));c.beginPath();c.arc(traveler.x,traveler.y,current.zero?5.2:3.5,0,TAU);c.fillStyle=current.zero?'#fff7d4':'#edfff0';c.fill();
-        text('x · 0',point(0,0,0),COLORS.muted,'left',-14);text('y · '+data.length.toFixed(2),point(data.length,0,0),COLORS.muted,'right',-14);
+        const traveler=project(point(current.s,0,0));c.beginPath();c.arc(traveler.x,traveler.y,current.zero?5.2:3.5,0,TAU);c.fillStyle=current.zero?'#813f49':COLORS.text;c.fill();
+        c.strokeStyle=COLORS.paper;c.lineWidth=1.5;c.stroke();
+        text('x · 0',point(0,0,0),COLORS.muted,'right',-14);text('y · '+data.length.toFixed(2),point(data.length,0,0),COLORS.muted,'left',-14);
       }
       if(frameStudy&&local>0){
         c.globalAlpha=local;
-        // The white dashed reference is the original prefix. The finite push
+        // The dashed reference is the original prefix. The finite push
         // shares its two pinned endpoints; it is not another Jacobi strand.
-        line(point(0,0,0),point(frameStudy.T,0,0),'#e1e9e19c',1.6,true);
-        if(frameStudy.T<data.length)line(point(frameStudy.T,0,0),point(displayEnd,0,0),'#9db7b035',1.1,true);
+        line(point(0,0,0),point(frameStudy.T,0,0),'#302d2ad6',1.6,true);
+        if(frameStudy.T<data.length)line(point(frameStudy.T,0,0),point(displayEnd,0,0),'#6a625a70',1.1,true);
         if(frameStudy.type==='hidden'){
           const scale=gain*frameStudy.magnification;
           // Fixed normal-coordinate axes remain independent as the finite
@@ -391,7 +410,7 @@
             const radius=FINITE_RADIUS*scale,origin=point(frameStudy.T/2,0,0);
             const tip=point(frameStudy.T/2,axis===0?radius:0,axis===1?radius:0);
             line(point(frameStudy.T/2,axis===0?-radius:0,axis===1?-radius:0),tip,color+'70',1,true);
-            text(label,tip,color,axis===0?'right':'left',axis===0?-7:13);
+            text(label,tip,color,project(tip).x<project(origin).x?'right':'left',-8);
             line(origin,tip,color+'a0',1.3);
           }
           const samples=finite?.samples||[];
@@ -433,23 +452,31 @@
           }
           viewFraming.pushClipped=samples.some(p=>{const q=project(point(p.s,scale*p.y[0],scale*p.y[1]));return q.x<12||q.x>w-12||q.y<30||q.y>h-23;});
           const largest=finite?.samples.reduce((a,b)=>norm(a.y)>=norm(b.y)?a:b);
-          if(finite?.maxRadius>1e-12)text('Finite push'+(finite.hiddenDirection?' · direction '+finite.hiddenDirection:''),point(largest.s,scale*largest.y[0],scale*largest.y[1]),finiteColor(finite),'center',20);
+          if(finite?.maxRadius>1e-12){
+            const peak=point(largest.s,scale*largest.y[0],scale*largest.y[1]);
+            text('Finite push'+(finite.hiddenDirection?' · direction '+finite.hiddenDirection:''),peak,finiteColor(finite),'center',project(peak).y<h/2?-26:26);
+          }
         }
         for(const [s,color,label,align]of [[0,COLORS.surface,'x · pinned','left'],
-          [frameStudy.T,'#ffe1a4',frameStudy.T===data.length?'y · pinned':'p(T) · pinned','right']]){
+          [frameStudy.T,COLORS.a,frameStudy.T===data.length?'y · pinned':'p(T) · pinned','right']]){
           const p=project(point(s,0,0));c.beginPath();c.arc(p.x,p.y,4.7,0,TAU);c.fillStyle=color;c.fill();
-          c.strokeStyle='#fff7e1';c.lineWidth=1.2;c.stroke();text(label,point(s,0,0),color,align,-15);
+          c.strokeStyle=COLORS.paper;c.lineWidth=1.2;c.stroke();text(label,point(s,0,0),color,align,-15);
         }
-        if(data.length-frameStudy.T>data.length*.06)text('tail to y →',point(displayEnd,0,0),'#9bb9bd90','right',18,true);
+        if(data.length-frameStudy.T>data.length*.06)text('tail to y →',point(displayEnd,0,0),COLORS.muted,'right',40,true);
       }
       root.dataset.framing=viewFraming.mode;root.dataset.displayEnd=String(viewFraming.end);root.dataset.pushClipped=String(viewFraming.pushClipped);
       root.dataset.transitionProgress=String(viewFraming.progress);root.dataset.targetFraming=viewFraming.targetMode;
+      c.strokeStyle=COLORS.paper;c.lineWidth=3;
+      for(const label of labels){
+        c.globalAlpha=label.alpha;c.textAlign=label.align;c.fillStyle=label.color;
+        c.strokeText(label.value,label.x,label.y);c.fillText(label.value,label.x,label.y);
+      }
       c.globalAlpha=1;
-      if(cameraFocus){const p=project(point(cameraFocus.s,cameraFocus.a,cameraFocus.b));c.strokeStyle='#edf8f1b0';c.lineWidth=1;
-        c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.stroke();c.fillStyle='#edf8f1b0';c.textAlign='left';c.font='9px system-ui, sans-serif';c.fillText('Camera focus',p.x+9,p.y-9);}
+      if(cameraFocus){const p=project(point(cameraFocus.s,cameraFocus.a,cameraFocus.b));c.strokeStyle='#813f49';c.lineWidth=1;
+        c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.stroke();c.fillStyle='#813f49';c.textAlign='left';c.font='11px system-ui, sans-serif';c.fillText('Camera focus',p.x+9,p.y-9);}
       root.dataset.cameraZoom=String(cameraZoom);root.dataset.cameraInput=inputType;root.dataset.cameraFocus=cameraFocus?String(cameraFocus.s):'';
       const cameraAdjusted=cameraZoom!==1||cameraPan.some(Boolean)||!!cameraFocus;
-      c.fillStyle=viewFraming.pushClipped?COLORS.a:COLORS.muted;c.textAlign='center';c.font='9px system-ui, sans-serif';c.fillText(viewFraming.pushClipped?cameraAdjusted?'Push outside view · zoom out or reset view':'Push exceeds frame · reduce magnification':inputType==='touch'?'1 finger: turn · 2: move / pinch · double-tap: focus':w<650?'Drag to turn · scroll to zoom · double-click: focus':'Drag to turn · scroll to zoom · double-click: focus · faint discs are coordinate guides',w/2,h-11);
+      c.fillStyle=viewFraming.pushClipped?COLORS.a:COLORS.muted;c.textAlign='center';c.font='11px system-ui, sans-serif';c.fillText(viewFraming.pushClipped?cameraAdjusted?'Push outside view · zoom out or reset view':'Push exceeds frame · reduce magnification':inputType==='touch'?'1 finger: turn · 2: move / pinch · double-tap: focus':w<650?'Drag to turn · scroll to zoom · double-click: focus':'Drag to turn · scroll to zoom · double-click: focus · faint discs are coordinate guides',w/2,h-11,Math.max(1,w-20));
     }
     function seek(s){
       if(!context.data)return;

@@ -10,7 +10,7 @@
 })(typeof globalThis!=='undefined'?globalThis:this,function(M){
   'use strict';
   const TAU=2*Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const C={gold:'#f4c56c',teal:'#6ce5c7',surface:'#42e3c0',reference:'#ff9b85',blue:'#83c7ef',violet:'#c6adff',ink:'#102d39',muted:'#a4bdc6'};
+  const C={gold:'#8b610d',teal:'#196b60',surface:'#177142',reference:'#b44432',blue:'#1468a0',violet:'#783cb2',paper:'#fffefa',ink:'#302d2a',muted:'#6a625a'};
   const distance=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
   function describe(context){
     if(!context.ready&&context.phase==='idle')return {stage:'Join the surrounding space',message:'Choose Add. Watch matching neighborhoods join around the gold surface, then scan through the neck.',surface:'Gold: the torus surface',ambient:'Blue and violet: its surroundings'};
@@ -77,7 +77,7 @@
       const box=target.getBoundingClientRect(),width=Math.max(1,box.width||300),height=Math.max(1,box.height||(key==='overview'?110:170));
       const ratio=Math.min(win?.devicePixelRatio||1,2),w=Math.round(width*ratio),h=Math.round(height*ratio);
       if(target.width!==w||target.height!==h){target.width=w;target.height=h;}
-      c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.clearRect(0,0,width,height);c.fillStyle=C.ink;c.fillRect(0,0,width,height);
+      c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.clearRect(0,0,width,height);c.fillStyle=C.paper;c.fillRect(0,0,width,height);
       return {c,width,height};
     }
     function brushes(c,screen,labelSize=9){
@@ -85,16 +85,19 @@
       return {
         line(points,color,weight=1,dashed=false){if(points.length<2)return;path(points);c.strokeStyle=color;c.lineWidth=weight;c.setLineDash(dashed?[3,4]:[]);c.stroke();c.setLineDash([]);},
         polygon(points,color){if(points.length<3)return;path([...points,points[0]]);c.fillStyle=color;c.fill();},
-        dot(point,color,radius=2.5,border=false){const p=screen(point);c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fillStyle=color;c.fill();if(border){c.lineWidth=.8;c.strokeStyle='#e4f5ec';c.stroke();}},
-        label(point,text,color,dx=4,dy=-4){const p=screen(point);c.font=labelSize+'px system-ui';c.textAlign='left';c.fillStyle=color;c.fillText(text,p.x+dx,p.y+dy);}
+        dot(point,color,radius=2.5,border=false){const p=screen(point);c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fillStyle=color;c.fill();if(border){c.lineWidth=1.2;c.strokeStyle=C.paper;c.stroke();}},
+        label(point,text,color,dx=4,dy=-4){const p=screen(point);c.font='600 '+labelSize+'px system-ui, sans-serif';c.textAlign='left';c.fillStyle=color;c.fillText(text,p.x+dx,p.y+dy);}
       };
     }
-    const color=(p,alpha=1)=>Math.abs(p.u)>=Math.abs(p.v)?`rgba(131,199,239,${alpha})`:`rgba(198,173,255,${alpha})`;
-    const upperColor=(p,alpha=1)=>Math.abs(p.u)>=Math.abs(p.v)?`rgba(85,186,255,${alpha})`:`rgba(184,122,255,${alpha})`;
+    // Use quieter tints for the surrounding material and stronger blue/violet for the identified strands.
+    const color=(p,alpha=1)=>Math.abs(p.u)>=Math.abs(p.v)?`rgba(42,110,158,${alpha})`:`rgba(112,71,165,${alpha})`;
+    const upperColor=(p,alpha=1)=>Math.abs(p.u)>=Math.abs(p.v)?`rgba(20,104,160,${alpha})`:`rgba(120,60,178,${alpha})`;
     function drawOverview(f){
       const prepared=prepare(overview,'overview');if(!prepared)return;
-      const {c,width,height}=prepared,sx=width/5.65,sy=height/3.45;
-      const screen=p=>({x:width*.5+sx*(1.45*p[0]+.30*p[1]),y:height*.55+sy*(.16*p[0]+.25*p[1]-.85*p[2]),depth:.18*p[0]+.9*p[1]+.3*p[2]});
+      // At the shortest phone and resized heights, leave room for both caption rows.
+      const {c,width,height}=prepared,inset=Math.min(14,height*.17),plotHeight=height-2*inset;
+      const sx=width/5.65,sy=plotHeight/3.45;
+      const screen=p=>({x:width*.5+sx*(1.45*p[0]+.30*p[1]),y:inset+plotHeight*.55+sy*(.16*p[0]+.25*p[1]-.85*p[2]),depth:.18*p[0]+.9*p[1]+.3*p[2]});
       const alignment=clamp((context.geometry-.36)/.24,0,1),offset=1-alignment*alignment*(3-2*alignment);
       const b=brushes(c,screen),at=(t,u,v,s)=>{
         const p=M.materialSlice(t,u,v,s,.55);
@@ -108,21 +111,21 @@
         for(let j=0;j<4;j++)for(let i=0;i<24;i++){
           const a=TAU*i/24,z=TAU*(i+1)/24,s=start+(end-start)*j/4,t=start+(end-start)*(j+1)/4;
           const gold=[at(a,0,0,s),at(a,0,0,t),at(z,0,0,t),at(z,0,0,s)];
-          polygons.push({points:gold,color:`rgba(244,197,108,${.35+.22*Math.max(0,Math.sin(a))})`});
+          polygons.push({points:gold,color:`rgba(208,155,60,${.35+.22*Math.max(0,Math.sin(a))})`});
           // An open upper wedge exposes the gold surface within the material.
           if(a>Math.PI*.15&&a<Math.PI*.82)continue;
           for(const radius of [-.38,.38]){
             const points=[at(a,radius,0,s),at(a,radius,0,t),at(z,radius,0,t),at(z,radius,0,s)];
-            polygons.push({points,color:radius>0?'rgba(85,164,197,.23)':'rgba(144,112,199,.20)'});
+            polygons.push({points,color:radius>0?'rgba(75,135,169,.20)':'rgba(136,105,171,.17)'});
           }
         }
       }
       polygons.sort((a,b)=>a.points.reduce((n,p)=>n+screen(p).depth,0)-b.points.reduce((n,p)=>n+screen(p).depth,0));
-      opacity(c,state.linked ? .42+.58*linkProgress().expansion : 1,()=>{
+      opacity(c,state.linked ? .66+.34*linkProgress().expansion : 1,()=>{
       for(const polygon of polygons)b.polygon(polygon.points,polygon.color);
       for(const station of [0,f.oldFront,f.newFront,1]){
         const ring=(radius=0)=>Array.from({length:49},(_,i)=>at(TAU*i/48,radius,0,station));
-        b.line(ring(-.38),'rgba(198,173,255,.38)',.8);b.line(ring(.38),'rgba(131,199,239,.45)',.8);
+        b.line(ring(-.38),'rgba(112,71,165,.38)',.8);b.line(ring(.38),'rgba(42,110,158,.45)',.8);
         b.line(ring(),C.gold,1.5);
       }
       });
@@ -131,7 +134,7 @@
       for(const p of overviewStrands){
         const old=at(p.theta,p.u,p.v,f.oldFront),next=at(p.theta,p.u,p.v,f.newFront);
         for(const [start,end]of sections)b.line([at(p.theta,p.u,p.v,start),at(p.theta,p.u,p.v,end)],upperColor(p,.95),1.6);
-        if(!f.complete)b.line([old,next],upperColor(p,.38),.8,true);
+        if(!f.complete)b.line([old,next],upperColor(p,.52),.9,true);
         b.dot(old,upperColor(p),2.3,true);if(!f.complete)b.dot(next,upperColor(p),2.3,true);
       }
       const ring=(station,radius=0)=>Array.from({length:49},(_,i)=>at(TAU*i/48,radius,0,station));
@@ -155,9 +158,9 @@
         }
       }
       b.dot(at(theta(),0,0,f.station),C.surface,4,true);
-      c.font=(width>=400?11:9)+'px system-ui';c.textAlign='left';c.fillStyle='#d8eae7';c.fillText(width<230?'Match all around':'Matching throughout D² × S¹',8,13,width*.63-12);
+      c.font=(width>=400?12:11)+'px system-ui, sans-serif';c.textAlign='left';c.fillStyle=C.ink;c.fillText(width<230?'Match all around':'Matching throughout D² × S¹',8,13,width*.63-12);
       c.fillStyle=C.teal;c.textAlign='right';c.fillText(width<230?'Scan':'3D scan',width-8,13,width*.30-8);
-      c.font=(width>=400?10:8)+'px system-ui';c.fillStyle=C.muted;c.textAlign='left';c.fillText('Existing',8,height-6,width*.3);c.textAlign='right';c.fillText('New summand',width-8,height-6,width*.35);
+      c.font=(width>=400?11:10)+'px system-ui, sans-serif';c.fillStyle=C.muted;c.textAlign='left';c.fillText('Existing',8,height-4,width*.3);c.textAlign='right';c.fillText('New summand',width-8,height-4,width*.35);
       overview.setAttribute('aria-label',`${!context.ready||context.geometry<.14?'Preview of the planned cut neighborhoods. ':''}Projected neighborhood of the joining annulus. Gold surface inside blue and violet surrounding material. Interior and boundary landmarks match at six positions around the whole loop from both ends. ${Math.round(f.join*100)} percent of the neck joined. Teal scanner at ${Math.round(f.station*100)} percent along the neck. Its green surface point matches the torus and lower view. This is a local neighborhood, not the whole four-dimensional neck.`);
       if(state.linked){
         overview.setAttribute('aria-label',overview.getAttribute('aria-label')+' Linked blue A and purple B are the same off-surface points as in the enlarged lower view. Filled and outlined counterparts identify only when the neighborhoods meet. One hidden direction is compressed in this upper projection.');
@@ -181,49 +184,49 @@
       const dot=(p,featured)=>{
         const q=screen(p),ink=C[p.color],radius=featured?(small?3.5:4.2):(small?1.8:2.5);
         if(featured)opacity(c,.35,()=>{c.beginPath();c.arc(q.x,q.y,radius+3.3,0,TAU);c.strokeStyle=ink;c.lineWidth=2;c.stroke();});
-        c.beginPath();c.arc(q.x,q.y,radius,0,TAU);c.fillStyle=incoming?C.ink:ink;c.fill();c.strokeStyle=ink;c.lineWidth=1.4;c.stroke();
+        c.beginPath();c.arc(q.x,q.y,radius,0,TAU);c.fillStyle=incoming?C.paper:ink;c.fill();c.strokeStyle=ink;c.lineWidth=1.4;c.stroke();
         if(featured){
           const dx=p.label==='A'?7:-12,dy=(p.label==='A')!==incoming?-8:15;
-          c.font='600 '+(small?10:12)+'px system-ui';c.textAlign='left';c.fillStyle=C.ink;c.fillRect(q.x+dx-2,q.y+dy-10,12,13);
+          c.font='600 '+(small?10:12)+'px system-ui, sans-serif';c.textAlign='left';c.fillStyle=C.paper;c.fillRect(q.x+dx-2,q.y+dy-10,12,13);
           c.fillStyle=ink;c.fillText(p.label,q.x+dx,q.y+dy);
         }
       };
       opacity(c,progress.expansion,()=>{for(const p of samples.surrounding)dot(p,false);});
       for(const p of samples.featured)dot(p,true);
     }
-    function drawPopulation(c,screen,{alpha=1,inspecting=false,axes=0,labelSize=9,whole=0}={}){
+    function drawPopulation(c,screen,{alpha=1,inspecting=false,axes=0,labelSize=9,whole=0,dotScale=1}={}){
       opacity(c,alpha,()=>{
         const b=brushes(c,screen,labelSize),rotation=inspecting&&state.symmetry?Math.PI*state.reversal/100:0,points=scannerPoints(rotation);
         // Joining keeps the complete near and far sides. The scanner cutaway
         // appears only as a local inspection aid during the final handoff.
         for(const source of tube.circles){
-          if(whole===1){b.line(source,'rgba(131,199,239,.20)',.8);continue;}
+          if(whole===1){b.line(source,'rgba(42,110,158,.20)',.8);continue;}
           let run=[source[0]],lastLocal=null;
           for(let i=1;i<source.length;i++){
             const t=TAU*(i-.5)/(source.length-1),local=Math.abs(distance(t,theta()))<.40;
             if(lastLocal!==null&&local!==lastLocal){
-              opacity(c,lastLocal?whole:1,()=>b.line(run,'rgba(131,199,239,.20)',.8));run=[source[i-1]];
+              opacity(c,lastLocal?whole:1,()=>b.line(run,'rgba(42,110,158,.20)',.8));run=[source[i-1]];
             }
             run.push(source[i]);lastLocal=local;
           }
-          opacity(c,lastLocal?whole:1,()=>b.line(run,'rgba(131,199,239,.20)',.8));
+          opacity(c,lastLocal?whole:1,()=>b.line(run,'rgba(42,110,158,.20)',.8));
         }
         for(let i=0;i<tube.fibers.length;i++){
           const t=TAU*i/tube.fibers.length,local=Math.abs(distance(t,theta()))<.42;
-          opacity(c,local?whole:1,()=>b.line(tube.fibers[i],'rgba(153,174,224,.18)',.7));
+          opacity(c,local?whole:1,()=>b.line(tube.fibers[i],'rgba(93,108,133,.23)',.7));
         }
         opacity(c,whole,()=>{for(const thread of innerThreads)b.line(thread.curve,color(thread,.28),.9);});
         const dots=points.filter(p=>p.kind==='ambient').sort((a,b)=>screen(a.projected).depth-screen(b.projected).depth);
         for(const p of dots){
           const local=Math.abs(distance(p.theta,theta()))<=.38,depth=clamp((screen(p.projected).depth+1.4)/2.8,0,1);
-          opacity(c,local?whole:1,()=>b.dot(p.projected,color(p,.35+.6*depth),1.25+1.0*depth));
+          opacity(c,local?whole:1,()=>b.dot(p.projected,color(p,.35+.6*depth),(1.25+depth)*dotScale));
         }
-        b.line(circle,'rgba(244,197,108,.28)',4);b.line(circle,C.gold,2);
+        b.line(circle,'rgba(208,155,60,.28)',4);b.line(circle,C.gold,2);
         opacity(c,1-whole,()=>{
           const disc=Array.from({length:33},(_,i)=>M.project(M.point(theta(),.38*Math.cos(TAU*i/32),.38*Math.sin(TAU*i/32))));
           const core=M.circle(theta());
-          for(let i=0;i<32;i++)b.polygon([core,disc[i],disc[i+1]],i<16?'rgba(131,199,239,.25)':'rgba(198,173,255,.25)');
-          b.line(disc,'rgba(223,240,245,.66)',1.1);
+          for(let i=0;i<32;i++)b.polygon([core,disc[i],disc[i+1]],i<16?'rgba(42,110,158,.25)':'rgba(112,71,165,.25)');
+          b.line(disc,'rgba(69,75,86,.78)',1.1);
           for(const p of points.filter(p=>p.kind==='ambient'&&Math.abs(distance(p.theta,theta()))<.01))b.dot(p.projected,color(p),2.6,true);
           opacity(c,axes,()=>{
             for(const [u,v,ink,label]of [[.47,0,C.blue,'u'],[0,.47,C.violet,'v']]){
@@ -244,16 +247,16 @@
         // All six normal discs have equal visual weight. The joining is global;
         // no spotlight chooses a particular disc as an attachment locus.
         for(const section of sections){
-          b.polygon(section.disc,'rgba(153,178,229,.055)');
-          b.line(section.disc,'rgba(191,214,237,.48)',.9);
-          for(let i=0;i<section.spokes.length;i++)b.line(section.spokes[i],i%2?'rgba(198,173,255,.24)':'rgba(131,199,239,.24)',.7);
+          b.polygon(section.disc,'rgba(99,112,155,.065)');
+          b.line(section.disc,'rgba(82,88,115,.55)',.9);
+          for(let i=0;i<section.spokes.length;i++)b.line(section.spokes[i],i%2?'rgba(112,71,165,.24)':'rgba(42,110,158,.24)',.7);
           for(const p of section.landmarks){
             if(p.kind==='surface')continue;
             b.dot(p.projected,color(p,.8),p.kind==='interior'?1.55:1.8);
           }
           const marker=section.landmarks.find(p=>p.kind==='boundary'&&p.normalIndex===2),q=screen(marker.projected);
           c.beginPath();c.arc(q.x,q.y,compact?2.5:3.3,0,TAU);c.lineWidth=1.1;c.strokeStyle=C.reference;
-          c.fillStyle=incoming?C.ink:C.reference;c.fill();c.stroke();
+          c.fillStyle=incoming?C.paper:C.reference;c.fill();c.stroke();
           const dx=q.x-center.x,dy=q.y-center.y,n=Math.hypot(dx,dy)||1;
           b.label(marker.projected,String(section.index+1),C.reference,7*dx/n-2,7*dy/n+3);
           b.dot(section.core,C.gold,2.1);
@@ -262,26 +265,29 @@
     }
     function drawSection(f,j){
       const prepared=prepare(canvas,'canvas');if(!prepared)return;
-      const {c,width,height}=prepared,blend=j.scannerBlend,labelSize=width>=400?11:9;
+      const {c,width,height}=prepared,blend=j.scannerBlend,labelSize=width>=400?12:11;
       // Local coordinates and normal-disc radii stay fixed. Only the exploded
       // positions and the post-identification camera magnification change.
-      const pairScale=Math.min(width*.15,height*.31),scanScale=Math.min(width*.29,height*.41);
-      const scale=pairScale+(scanScale-pairScale)*blend,center=[width*.5,height*.56];
-      const spread=width*.27*j.separation/.92*(1-blend),lift=height*.10*j.misalignment*(1-blend);
+      // Keep projected grid lines out of the upper and lower caption rows.
+      const plotHeight=Math.max(1,height-40);
+      const pairScale=Math.min(width*.15,plotHeight*.31),scanScale=Math.min(width*.29,plotHeight*.43);
+      const scale=pairScale+(scanScale-pairScale)*blend,center=[width*.5,height*.5];
+      const spread=width*.27*j.separation/.92*(1-blend),lift=plotHeight*.10*j.misalignment*(1-blend);
       const cy=Math.cos(.42),sy=Math.sin(.42),sp=Math.sin(.68),cp=Math.cos(.68);
       const project=(p,side=0)=>({x:center[0]+side*spread+scale*(cy*p[0]-sy*p[1]),y:center[1]-(side===1?lift:0)-scale*(sp*(sy*p[0]+cy*p[1])+cp*p[2]),depth:cp*(sy*p[0]+cy*p[1])-sp*p[2]});
       const left=p=>project(p,-1),right=p=>project(p,1),single=p=>project(p,0),scanning=j.mode==='scanner';
-      if(scanning){drawPopulation(c,single,{inspecting:true,axes:1,labelSize});}
+      const dotScale=clamp(scale/50,.63,1);
+      if(scanning){drawPopulation(c,single,{inspecting:true,axes:1,labelSize,dotScale});}
       else{
         // Interior and boundary correspondences at every sampled azimuth. All
         // are matched simultaneously; sparse guides prevent a solid line web.
         opacity(c,(1-blend)*(1-j.meeting),()=>{
           const b=brushes(c,p=>({x:p[0],y:p[1]}));
-          for(const p of strands){const a=left(p.projected),z=right(p.projected);b.line([[a.x,a.y],[z.x,z.y]],color(p,.42),.65,true);}
+          for(const p of strands){const a=left(p.projected),z=right(p.projected);b.line([[a.x,a.y],[z.x,z.y]],color(p,.54),.8,true);}
         });
-        opacity(c,state.linked ? .42+.58*linkProgress().expansion : 1,()=>{
-          drawPopulation(c,left,{axes:blend,labelSize,whole:1-blend});
-          drawPopulation(c,right,{alpha:j.rightOpacity,labelSize,whole:1-blend});
+        opacity(c,state.linked ? .66+.34*linkProgress().expansion : 1,()=>{
+          drawPopulation(c,left,{axes:blend,labelSize,whole:1-blend,dotScale});
+          drawPopulation(c,right,{alpha:j.rightOpacity,labelSize,whole:1-blend,dotScale});
           drawNormalSections(c,left,{alpha:1-blend,labelSize,compact:width<400});
           drawNormalSections(c,right,{alpha:j.rightOpacity*(1-blend),incoming:true,labelSize,compact:width<400});
         });
@@ -310,8 +316,8 @@
       // Keep it fully visible as the numbered ambient discs fade into scanning.
       brushes(c,scanning?single:state.side==='new'?right:left).dot(M.circle(theta()),C.surface,4.5,true);
       const title=scanning?`3D section · ${Math.round(f.station*100)}% along the neck`:j.mode==='preview'?'Preview: matching all around the loop':j.meeting?'Whole D² × S¹ neighborhoods identify':'Matching all around the loop';
-      c.font=labelSize+'px system-ui';c.textAlign='left';c.fillStyle=C.teal;c.fillText(state.linked?'Same neighborhood, enlarged':title,8,14,width-16);
-      c.font=(width>=400?10:8)+'px system-ui';
+      c.font=labelSize+'px system-ui, sans-serif';c.textAlign='left';c.fillStyle=C.teal;c.fillText(state.linked?'Same neighborhood, enlarged':title,8,14,width-16);
+      c.font=(width>=400?11:10)+'px system-ui, sans-serif';
       if(scanning){c.fillStyle=C.gold;c.fillText('Gold: surface',8,height-8,width*.38);c.textAlign='right';c.fillStyle=C.muted;c.fillText('u, v: off surface',width-8,height-8,width*.58);}
       else if(j.meeting){c.fillStyle=C.muted;c.fillText(blend>.5?'Inspect one normal disc in the joined neighborhood':'Every numbered disc and its interior has matched',8,height-8,width-16);}
       else{

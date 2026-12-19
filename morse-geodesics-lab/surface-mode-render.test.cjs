@@ -286,8 +286,8 @@ test('Canvas fallback displays the hidden projected curve and its connecting gui
       stroke(){strokes.push({color:this.strokeStyle,width:this.lineWidth,points:path.slice()});}};
     v.context.screenPoint=p=>({x:50*p[0],y:50*p[2]});v.context.c=c;
     vm.runInNewContext(fallback+'\n drawDownhillFallback(c);',v.context);
-    const display=v.context.hiddenDisplayGeometry(),color=direction===2?'#b86eff':'#4db8ff';
-    assert.equal(strokes[0].color,'#dae9e5','The fixed-endpoint surface footprint remains a pale reference.');
+    const display=v.context.hiddenDisplayGeometry(),color=direction===2?'#783cb2':'#1468a0';
+    assert.equal(strokes[0].color,'#6a625a','The fixed-endpoint surface footprint remains a muted reference.');
     assert.equal(strokes.length,display.guides.length+2);
     assert.equal(strokes.at(-1).color,color);assert.equal(strokes.at(-1).width,3);
     assert.deepEqual(strokes.at(-1).points,display.points.map(p=>[50*p[0],50*p[2]]));

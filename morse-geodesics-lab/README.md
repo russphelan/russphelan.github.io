@@ -1,4 +1,4 @@
-# Geodesics · hidden dimensions
+# Geodesic Growth in Connected Sums of S² × S²
 
 A standalone numerical experiment with geodesics on visible surfaces inside simply
 connected four-manifolds. It has no build step, external libraries, fonts, or network
@@ -202,15 +202,15 @@ a fresh round, retaining separate cursors for Standard and Extended depths. A
 trajectory cap or interrupted batch is not reported as full grid completion.
 All searches remain finite and do not enumerate every ambient geodesic. No
 former Cassini trajectories are reused.
-The app opens with the surface grid alone and no geodesics revealed. Explore's
+The app opens with Surface on at 55% opacity, Surface grid off, and no
+geodesics revealed. Explore's
 index slider starts at zero, its blank introduction position; raising it reveals
 all found paths up to the displayed index, including index-zero paths. The blank
 view reports how many geodesics are ready, distinguishing hidden paths from a
 collection that is still loading. Returning
 to zero clears them again. Presentation and Jacobi examples retain their common
-index cutoff. The solid surface is initially off, with a 55% opacity preset when
-enabled. The opacity control reveals rear trajectories
-through a tinted surface while keeping front trajectories bright; 100% restores
+index cutoff. The opacity control reveals rear trajectories
+through a tinted surface while keeping front trajectories distinct; 100% restores
 an opaque surface. This is a display setting and does not change the surface metric,
 computed paths, or Morse indices.
 
@@ -496,7 +496,7 @@ the enlarged curve and recomputes its normals. Scene labels distinguish the
 magnified drawing from the physical push: eigenvalues, slider units, and length
 graphs continue to use `A` and the original verified numerical profiles.
 
-A pale original footprint, a translucent band, and bright displacement arrows
+A muted original footprint, a translucent band, and bright displacement arrows
 show the push. Surface pushes use coral for mode 1 and gold for mode 2, with the labeled display magnification. The arrows
 point from the original to the finite pushed curve, separately from the mint
 Jacobi ribbon. The band and arrows disappear at zero push; occluded hidden lobes
@@ -938,7 +938,7 @@ The **Proportional** shortcut selects field magnitude with zero compression
 lobes. Larger compression boosts small separations while retaining growth and
 contraction. The default is 50%, `p=0.5`. There is no per-lobe rescaling or minimum
 width floor. Very small nonzero fields may fall below visibility in a faithful
-scale; they are not conjugate points. The selected gold centerline retains its
+scale; they are not conjugate points. The selected oxblood centerline retains its
 emphasis with the ribbon shown. The UI displays the current
 formula and whole-path reference amplitude. Changing display settings keeps the
 numerical preparation cached and rebuilds only the ribbon mesh and GPU buffers.
@@ -1086,9 +1086,11 @@ node --test morse-geodesics-lab/*.test.cjs
 
 The Paths menu has three explicit views. “All paths · full color” clears the
 visual selection and draws every curve admitted by the index cutoff in its full
-index color, with no gold override, dimming, travel dot, or selected ribbon.
+index color, with no oxblood override, dimming, travel dot, or selected ribbon.
+The paths, picker dots and legend share a fixed RGB scale from indigo at
+index 0 to burgundy at index 19. Higher indices keep the color for 19.
 Choosing a geodesic enters “Highlight selected”; “Selected only” isolates it.
-The selected path stays bright above its ribbon. Dim context paths cannot hide
+The selected path stays distinct above its ribbon. Dim context paths cannot hide
 it with opaque depth, while the torus surface retains its normal occlusion.
 Returning to an inspection view remembers the most recently inspected curve on
 the current surface. Overview leaves traversal disabled until a curve is selected.

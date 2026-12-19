@@ -21,7 +21,7 @@
     surface:'torus', endpointPreset:'default', c:.36, cutoff:0, mode:'explore',
     curves:[], selected:null, lastSelected:null, running:false,
     playing:false, travel:.35, speed:1,
-    viewMode:'all', wire:true, focusing:true, surfaceVisible:false, surfaceOpacity:.55,
+    viewMode:'all', wire:$('show-wire').checked, focusing:true, surfaceVisible:$('show-surface').checked, surfaceOpacity:.55,
     ribbon:{mode:'amplitude',halfWidth:.16,power:.5},
     cutawayDock:false,neckOpen:false,
     camera:Camera.defaultCamera(), mesh:null, surgery:null
@@ -249,7 +249,7 @@
         }
         const highlighted=outline.key==='selected'||outline.key==='other-front';
         if(highlighted)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST);
-        renderGPU(item,gl.LINES,highlighted?[.36,.94,.81]:[1,.79,.39],1,.003,outline.alpha,1,outline.translation);
+        renderGPU(item,gl.LINES,highlighted?[.098,.42,.376]:[.57,.345,.094],1,.003,outline.alpha,1,outline.translation);
       }
       gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
     }else if(fallback){
@@ -258,7 +258,7 @@
         c.beginPath();const points=outline.section.positions;
         for(let j=0;j<points.length;j+=3){const q=screenPoint([points[j]+outline.translation[0],points[j+1]+outline.translation[1],points[j+2]+outline.translation[2]]);if(j)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);}
         const highlighted=outline.key==='selected'||outline.key==='other-front';
-        c.closePath();c.lineWidth=highlighted?2:1;c.strokeStyle=highlighted?`rgba(92,240,207,${outline.alpha})`:`rgba(255,201,99,${outline.alpha})`;c.stroke();
+        c.closePath();c.lineWidth=highlighted?2:1;c.strokeStyle=highlighted?`rgba(25,107,96,${outline.alpha})`:`rgba(145,88,24,${outline.alpha})`;c.stroke();
       }c.restore();
     }
   }
@@ -311,13 +311,17 @@
     return state.curves.filter(c=>knownIndex(c)&&c.index<=state.cutoff&&(!complete||complete.has(c.id)));
   };
   const selected = () => state.surgery?null:state.curves.find(c=>c.id===state.selected)||null;
+  // Fixed scale so an index keeps its color as the cutoff or surface changes.
+  const maxColorIndex=19;
+  const indexStops=['373984','2069b2','008687','299455','ae8706','df6511','cb2848','771e42']
+    .map(hex=>hex.match(/../g).map(channel=>parseInt(channel,16)/255));
   const color = index => {
-    const h=((188-index*23)%360+360)%360/60, s=.73,l=.61;
-    const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h%2-1)),m=l-c/2;
-    const a=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
-    return a.map(v=>v+m);
+    const t=clamp(index/maxColorIndex,0,1)*(indexStops.length-1),i=Math.floor(t);
+    return mix(indexStops[i],indexStops[i+1]||indexStops[i],t-i);
   };
   const cssColor = i => 'rgb('+color(i).map(x=>Math.round(x*255)).join(',')+')';
+  const legendColors=Array.from({length:maxColorIndex+1},(_,i)=>cssColor(i));
+  document.querySelector('.index-key>i').style.background='linear-gradient(90deg,'+legendColors.join(',')+')';
   const scientific = n => Number.isFinite(n) ? n.toExponential(1) : '—';
   function announce(text) { $('live-status').textContent=text; }
   function requestDraw() {
@@ -492,13 +496,15 @@
       void main(){
         if(vPosition.x>uClipGap.x&&vPosition.x<uClipGap.y)discard;
         if(uMode>1.5){float r=length(gl_PointCoord-vec2(.5));if(r>.5)discard;
-          vec3 c=r>.34?vec3(.95,.97,.98):uColor;gl_FragColor=vec4(c,1.0);return;}
+          vec3 c=r>.44?vec3(.19,.175,.165):r>.31?vec3(1.,.996,.98):uColor;gl_FragColor=vec4(c,1.0);return;}
         vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;
         vec3 light=normalize(vec3(-.5,-.6,1.0)),view=normalize(uEye-vPosition);
         float diffuse=max(dot(n,light),0.0),rim=pow(1.0-abs(dot(n,view)),3.0);
-        float spec=pow(max(dot(n,normalize(light+view)),0.0),42.0);
-        vec3 c=uMode>.5?uColor*(.83+.17*diffuse)+vec3(.22)*spec:
-          uColor*(.30+.65*diffuse)+vec3(.48,.61,.66)*spec*.65+vec3(.15,.24,.28)*rim;
+        // Broad, low-gloss lighting for the shell. Keep thin colored
+        // strokes saturated even where the light faces the viewer.
+        float spec=pow(max(dot(n,normalize(light+view)),0.0),14.0);
+        vec3 c=uMode>.5?uColor*(.90+.10*diffuse)+vec3(.04)*spec:
+          uColor*(.72+.26*diffuse)+vec3(.065,.058,.05)*spec+vec3(.035)*rim;
         gl_FragColor=vec4(c,uAlpha);
       }`);
     program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
@@ -654,13 +660,13 @@
   }
   function drawDownhillGL(frontOnly=false){
     const items=downhillBuffers();if(!items)return;
-    const study=activeDownhill(),hidden=study.type==='hidden',rgb=hidden?(study.hiddenDirection===2?[.72,.43,1]:[.30,.72,1]):study.mode===2?[.94,.75,.30]:[1,.48,.35];
+    const study=activeDownhill(),hidden=study.type==='hidden',rgb=hidden?(study.hiddenDirection===2?[120/255,60/255,178/255]:[20/255,104/255,160/255]):study.mode===2?[.475,.357,.047]:[.74,.275,.175];
     gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.depthFunc(frontOnly?gl.LEQUAL:gl.LESS);
-    renderGPU(items.reference,gl.TRIANGLES,[.82,.90,.88],1,0,.75);
+    renderGPU(items.reference,gl.TRIANGLES,[.416,.384,.353],1,0,.75);
     if(items.guides?.band)renderGPU(items.guides.band,gl.TRIANGLES,rgb,1,0,.22);
     if(hidden&&frontOnly&&items.deformed){
       // Faint occluded lobes preserve higher modes' sign changes through the
-      // surface. The depth-tested pass restores bright foreground fragments.
+      // surface. The depth-tested pass restores full-contrast foreground fragments.
       gl.disable(gl.DEPTH_TEST);renderGPU(items.deformed,gl.TRIANGLES,rgb,1,0,.18);gl.enable(gl.DEPTH_TEST);
     }
     if(hidden&&frontOnly&&items.guides){
@@ -678,10 +684,10 @@
   function drawDownhillFallback(c){
     const study=activeDownhill();if(!study||!focusData)return;
     const stroke=(points,color,width,dash=[])=>{c.save();c.beginPath();points.forEach((point,i)=>{const p=screenPoint(point);if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);});c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.restore();};
-    stroke(Array.from({length:321},(_,i)=>focusData.sampleAt(study.T*i/320).point),'#dae9e5',1.8,[5,4]);
+    stroke(Array.from({length:321},(_,i)=>focusData.sampleAt(study.T*i/320).point),'#6a625a',1.8,[5,4]);
     const display=deformationDisplayGeometry(study);
     if(display){
-      const color=study.type==='surface'?(study.mode===2?'#f0bf4d':'#ff7b59'):study.hiddenDirection===2?'#b86eff':'#4db8ff';
+      const color=study.type==='surface'?(study.mode===2?'#795b0c':'#bd462d'):study.hiddenDirection===2?'#783cb2':'#1468a0';
       if(display.field.band.positions.length){
         c.save();c.fillStyle=color+'38';
         for(let i=1;i<display.fieldSamples.length;i++){
@@ -721,7 +727,7 @@
     const e=endpoints(),traveler=current,study=activeDownhill();
     const end=study?focusData.sampleAt(study.T).point:e.q;
     const points=overlay?[e.p,end]:traveler?[pointOn(traveler,state.travel)]:[];
-    const rgb=overlay?[[.15,.91,.78],[1,.63,.34]]:[[1,.94,.68]];
+    const rgb=overlay?[[.098,.42,.376],[.57,.345,.094]]:[[.19,.175,.165]];
     for(let i=0;i<points.length;i++) {
       if(overlay)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST);
       const item=upload(new Float32Array(points[i]),new Float32Array(model().normal(points[i])));
@@ -800,7 +806,7 @@
       }
       // Match the ordinary grid renderer exactly, including self-occlusion.
       gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);
-      renderGPU(wireItem,gl.LINES,[.37,.69,.73],1,.003,display.grid);
+      renderGPU(wireItem,gl.LINES,[.35,.285,.235],1,.003,display.grid);
     };
     const gridFirst=!state.surgery.snapshot.surfaceVisible;
     // Preserve the grid's existing depth visibility while the fill is still
@@ -810,9 +816,9 @@
     if(display.fill>0){
       gl.enable(gl.DEPTH_TEST);
       gl.colorMask(false,false,false,false);gl.depthMask(true);gl.depthFunc(gl.LESS);
-      renderGPU(item,gl.TRIANGLES,[.26,.55,.58],0);
+      renderGPU(item,gl.TRIANGLES,[.94,.895,.81],0);
       gl.colorMask(true,true,true,true);gl.depthMask(false);gl.depthFunc(gl.EQUAL);
-      renderGPU(item,gl.TRIANGLES,[.26,.55,.58],0,0,display.fill);
+      renderGPU(item,gl.TRIANGLES,[.94,.895,.81],0,0,display.fill);
     }
     if(!gridFirst)drawGrid();
     gl.colorMask(true,true,true,true);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.enable(gl.DEPTH_TEST);
@@ -822,18 +828,28 @@
     const c=fallback,p=mesh.positions,n=mesh.normals,faces=[];
     for(let i=0;i<p.length;i+=9){
       const v=[0,3,6].map(j=>screenPoint(Array.from(p.slice(i+j,i+j+3))));
-      faces.push({v,z:v.reduce((sum,q)=>sum+q.z,0)/3,light:.45+.35*Math.max(0,n[i+2])});
+      faces.push({v,z:v.reduce((sum,q)=>sum+q.z,0)/3,light:.72+.26*Math.max(0,n[i+2])});
     }
     faces.sort((a,b)=>b.z-a.z);
     if(fill>0){
       c.save();c.globalAlpha=fill;
       for(const f of faces){c.beginPath();f.v.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();
-        c.fillStyle=`rgb(${Math.round(65*f.light)},${Math.round(135*f.light)},${Math.round(145*f.light)})`;c.fill();}
+        c.fillStyle=`rgb(${Math.round(240*f.light)},${Math.round(228*f.light)},${Math.round(207*f.light)})`;c.fill();}
       c.restore();
     }
     if(grid>0){
-      c.save();c.strokeStyle=`rgba(94,176,186,${grid})`;c.lineWidth=.6;
-      c.beginPath();for(const f of faces){c.moveTo(f.v[0].x,f.v[0].y);c.lineTo(f.v[1].x,f.v[1].y);c.lineTo(f.v[2].x,f.v[2].y);c.closePath();}c.stroke();c.restore();
+      // A single stroke of the entire mesh can stall software rasterizers.
+      // Keep every edge, allowing for shared edges in adjacent batches.
+      c.save();c.strokeStyle=`rgba(89,73,60,${grid*.56})`;c.lineWidth=.6;
+      for(let start=0;start<faces.length;start+=256){
+        c.beginPath();
+        for(let i=start;i<Math.min(start+256,faces.length);i++){
+          const [a,b,d]=faces[i].v;
+          c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(d.x,d.y);c.closePath();
+        }
+        c.stroke();
+      }
+      c.restore();
     }
   }
   function drawOperationLayersFallback(display) {
@@ -849,7 +865,7 @@
     for(const piece of frame.pieces){
       if(piece.key==='incoming'||piece.key==='removedNew')piece.opacity*=arrival;
       piece.visible=piece.visible&&piece.opacity>.001;
-      piece.color=piece.key.startsWith('removed')?mix([.26,.55,.58],[.96,.63,.25],arrival):piece.key==='join'?mix([.31,.67,.63],[.26,.55,.58],smooth((t-.94)/.06)):[.26,.55,.58];
+      piece.color=piece.key.startsWith('removed')?mix([.94,.895,.81],[.89,.65,.27],arrival):piece.key==='join'?mix([.76,.82,.74],[.94,.895,.81],smooth((t-.94)/.06)):[.94,.895,.81];
       piece.alpha=piece.opacity*shellOpacity;
     }
     frame.ringOpacity=arrival*(1-smooth((frame.joinProgress-.85)/.15))*.95;
@@ -904,7 +920,7 @@
           operation.frontXs[key]=frontX;
         }
         const incoming=frame.pieces.find(p=>p.key==='incoming');
-        renderGPU(surgeryGPU.get(meshKey),gl.TRIANGLES,[1,.76,.37],1,0,ringOpacity,1,key==='new'&&!moving?incoming.translation:[0,0,0]);
+        renderGPU(surgeryGPU.get(meshKey),gl.TRIANGLES,[.57,.345,.094],1,0,ringOpacity,1,key==='new'&&!moving?incoming.translation:[0,0,0]);
       }
       gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
     }
@@ -939,7 +955,7 @@
         const polygons=piece.key==='join'?surgeryClippedPolygons(triangle,frame.gap):[triangle];
         for(const polygon of polygons){
           const v=polygon.map(point=>screenPoint(point.map((value,j)=>value+piece.translation[j])));
-          faces.push({v,z:v.reduce((s,q)=>s+q.z,0)/v.length,alpha:piece.alpha,color:piece.color,light:.48+.35*Math.max(0,n[i+2])});
+          faces.push({v,z:v.reduce((s,q)=>s+q.z,0)/v.length,alpha:piece.alpha,color:piece.color,light:.72+.26*Math.max(0,n[i+2])});
         }
       }
     }
@@ -951,7 +967,7 @@
       const p=state.surgery.plan.sectionAt(frame.gap[key==='old'?0:1],64).positions;
       const translation=key==='new'&&!moving?frame.pieces.find(q=>q.key==='incoming').translation:[0,0,0];
       c.beginPath();for(let i=0;i<p.length;i+=3){const q=screenPoint([p[i]+translation[0],p[i+1]+translation[1],p[i+2]+translation[2]]);if(i)c.lineTo(q.x,q.y);else c.moveTo(q.x,q.y);}c.closePath();
-      c.strokeStyle=`rgba(255,205,114,${frame.ringOpacity})`;c.lineWidth=2;c.stroke();
+      c.strokeStyle=`rgba(145,88,24,${frame.ringOpacity})`;c.lineWidth=2;c.stroke();
     }
   }
   function drawFallback(paths,current) {
@@ -962,10 +978,11 @@
     const ordered=state.viewMode==='focus'&&current?[...paths.filter(curve=>curve.id!==current.id),...paths.filter(curve=>curve.id===current.id)]:paths;
     for(const curve of ordered){const style=Views.style(state.viewMode,curve,current);c.globalAlpha=study&&curve===current?.18:style.opacity*presentationOpacity(curve);c.beginPath();const points=reducedPoints(curve),fraction=state.mode==='presentation'&&reveal?reveal.fraction(curve.id):1;
       points.slice(0,Math.max(1,Math.floor((points.length-1)*fraction)+1)).forEach((point,i)=>{const p=screenPoint(point);if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);});
-      c.strokeStyle=style.emphasized?'#fff0c4':cssColor(curve.index);c.lineWidth=style.emphasized?3:1.7;c.stroke();}
+      c.strokeStyle=style.emphasized?'#813f49':cssColor(curve.index);c.lineWidth=style.emphasized?3:1.7;c.stroke();}
     c.globalAlpha=1;
     drawDownhillFallback(c);
-    if(!state.surgery)for(const [point,color]of [[endpoints().p,'#42e3c0'],[study?focusData.sampleAt(study.T).point:endpoints().q,'#ffb274'],[current?pointOn(current,state.travel):null,'#fff3cf']])if(point){const p=screenPoint(point);c.beginPath();c.arc(p.x,p.y,5,0,TAU);c.fillStyle=color;c.fill();}
+    if(!state.surgery)for(const [point,color]of [[endpoints().p,'#196b60'],[study?focusData.sampleAt(study.T).point:endpoints().q,'#915818'],[current?pointOn(current,state.travel):null,'#302d2a']])if(point){const p=screenPoint(point);c.beginPath();c.arc(p.x,p.y,5,0,TAU);
+      c.lineWidth=4;c.strokeStyle='#302d2a';c.stroke();c.lineWidth=2;c.strokeStyle='#fffefa';c.stroke();c.fillStyle=color;c.fill();}
   }
   function resize() {
     const box=canvas.getBoundingClientRect();cssW=Math.max(1,box.width);cssH=Math.max(1,box.height);
@@ -1030,12 +1047,12 @@
       drawRibbonGL();
       if(current&&paths.some(c=>c.id===current.id)){
         if(activeDownhill()){
-          gl.depthMask(false);renderGPU(curveGPU(current),gl.TRIANGLES,[.65,.75,.75],1,0,.18);gl.depthMask(true);
+          gl.depthMask(false);renderGPU(curveGPU(current),gl.TRIANGLES,[.416,.384,.353],1,0,.18);gl.depthMask(true);
           drawDownhillGL();
         }else {
-          // This offset expands the tube along its radial normals. Keep the gold
+          // This offset expands the tube along its radial normals. Keep the oxblood
           // centerline thick enough to stand above its ribbon when fields are on.
-          renderGPU(curveGPU(current),gl.TRIANGLES,[1,.84,.46],1,.006);
+          renderGPU(curveGPU(current),gl.TRIANGLES,[129/255,63/255,73/255],1,.011);
         }
       }
       drawMarkers(paths,current&&paths.includes(current)?current:null);
@@ -1043,14 +1060,14 @@
         // A depth-only pass selects the nearest shell, so concave torus layers
         // blend once per pixel without triangle-order artifacts or CPU sorting.
         gl.colorMask(false,false,false,false);
-        renderGPU(surfaceGPU,gl.TRIANGLES,[.26,.55,.58],0);
+        renderGPU(surfaceGPU,gl.TRIANGLES,[.94,.895,.81],0);
         gl.colorMask(true,true,true,true);gl.depthMask(false);gl.depthFunc(gl.EQUAL);
-        renderGPU(surfaceGPU,gl.TRIANGLES,[.26,.55,.58],0,0,state.surfaceOpacity);
+        renderGPU(surfaceGPU,gl.TRIANGLES,[.94,.895,.81],0,0,state.surfaceOpacity);
         gl.depthMask(true);gl.depthFunc(gl.LESS);
       }
       if(state.wire&&state.mesh) {
         if(!wireGPU){const wire=wireData(state.mesh);wireGPU=upload(wire.positions,wire.normals);}
-        renderGPU(wireGPU,gl.LINES,[.37,.69,.73],1,.003,.18);
+        renderGPU(wireGPU,gl.LINES,[.35,.285,.235],1,.003,.18);
       }
       // The translucent underpass retains tinted rear ribbons. Restore only
       // front fragments after the shell/grid, with deliberate extra emphasis:
@@ -1084,7 +1101,7 @@
     syncSearchPriority();
     if((state.playing||state.surgery?.plan&&!state.surgery.paused||state.mode==='presentation'&&reveal?.snapshot().playing)&&!document.hidden)requestDraw();else lastTime=0;
   }
-  const eventColor = event => event.surface&&event.hidden?'#d6c2ff':event.surface?'#67e5c3':'#f4ba71';
+  const eventColor = event => event.surface&&event.hidden?'#78559c':event.surface?'#196b60':'#915818';
   const eventName = event => event.surface&&event.hidden?'All three fields Jₛ, J₁, and J₂':event.surface?'Surface field Jₛ':'Hidden fields J₁ and J₂';
   function inspectEvent(event) {
     if(!focusData)return;
@@ -1152,6 +1169,21 @@
       }
     }
     const cursor=document.createElement('span');cursor.className='timeline-cursor';cursor.setAttribute('aria-hidden','true');$('conjugate-timeline').append(cursor);
+    layoutTimeline();
+  }
+  function layoutTimeline() {
+    // Stack nearby events without shifting their arclength along the slider.
+    const track=$('conjugate-timeline'),width=track.clientWidth;
+    if(!focusData||!width)return;
+    const lastX=[];
+    for(const button of track.querySelectorAll('button')){
+      const x=width*focusData.events[button.dataset.event].s/focusData.length;
+      let row=0;
+      while(row<lastX.length&&x-lastX[row]<28)row++;
+      lastX[row]=x;
+      button.style.top=(3+28*row)+'px';
+    }
+    track.style.height=(4+28*lastX.length)+'px';
   }
   function ribbonGeometry() {
     const scaleKey=JSON.stringify(state.ribbon);
@@ -1168,8 +1200,8 @@
     if(!ribbonEdgesGPU)ribbonEdgesGPU=upload(mesh.edges,mesh.edgeNormals);
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
     gl.depthMask(false);
-    renderGPU(ribbonGPU,gl.TRIANGLES,[.25,.94,.75],1,0,.48);
-    renderGPU(ribbonEdgesGPU,gl.LINES,[.50,1,.86],1,0,.95);
+    renderGPU(ribbonGPU,gl.TRIANGLES,[.23,.68,.54],1,0,.48);
+    renderGPU(ribbonEdgesGPU,gl.LINES,[.098,.42,.376],1,0,.95);
     gl.depthMask(true);
   }
   function drawRibbonFallback(c) {
@@ -1177,22 +1209,30 @@
     const rings=ribbonGeometry().rings;
     for(let i=1;i<rings.length;i++)for(let j=1;j<rings[i].length;j++){
       const p=[rings[i-1][j-1],rings[i][j-1],rings[i][j],rings[i-1][j]].map(v=>screenPoint(v.p));
-      c.beginPath();p.forEach((v,k)=>k?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle='#67e5c378';c.fill();
+      c.beginPath();p.forEach((v,k)=>k?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle='#3bad8a7a';c.fill();
     }
     for(const j of [0,rings[0].length-1]){
       c.beginPath();rings.forEach((r,i)=>{const p=screenPoint(r[j].p);if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);});
-      c.strokeStyle='#90ffdadb';c.lineWidth=1;c.stroke();
+      c.strokeStyle='#196b60f2';c.lineWidth=1;c.stroke();
     }
   }
   function drawFocusMarkers() {
     const container=$('conjugate-markers');container.hidden=!state.focusing||!focusData||!!state.surgery;
     $('ribbon-key').hidden=container.hidden;
     if(container.hidden)return;
+    const labels=[];
     for(const button of container.children){
       const event=focusData.events[Number(button.dataset.event)],sample=focusData.sampleAt(event.s),p=screenPoint(sample.point);
       button.hidden=!!activeDownhill()&&event.s>activeDownhill().T+focusData.eventTolerance||p.z>1||p.z< -1||p.x<0||p.x>cssW||p.y<0||p.y>cssH;
-      // Keep the badge off the actual zero so it cannot cover the pinch.
-      button.style.transform=`translate(${p.x}px,${p.y-16}px) translate(-50%,-100%)`;
+      if(button.hidden)continue;
+      // Flip the label across the event if the previous label occupies its
+      // usual place. The leader still terminates at the projected zero.
+      const above=p.y-31;
+      const below=p.y+46<=cssH&&(above<15||labels.some(q=>Math.abs(p.x-q.x)<32&&Math.abs(above-q.y)<32));
+      const y=below?p.y+31:above;
+      labels.push({x:p.x,y});
+      button.classList.toggle('below-event',below);
+      button.style.transform=`translate(${p.x}px,${y}px) translate(-50%,-50%)`;
     }
   }
   function focusAt(s) {
@@ -1302,8 +1342,9 @@
     updateGraphScaleControls();
     if(w<120||h<70)return;
     const data=focusData,left=w<330?65:77,right=w-14,top=20,bottom=h-27,row=(bottom-top)/3;
-    if(!curve||!data){c.fillStyle='#526970';c.font='12px system-ui';c.fillText(focusError?'Field data unavailable.':'Select a path to inspect its focusing.',12,h/2);return;}
-    const colors=['#247e72','#a96825','#8b66ae'],labels=['Surface','Hidden 1','Hidden 2'],names=['Jₛ','J₁','J₂'];
+    if(!curve||!data){c.fillStyle='#6a625a';c.font='12px system-ui, sans-serif';c.fillText(focusError?'Field data unavailable.':'Select a path to inspect its focusing.',12,h/2);return;}
+    // Keep the field labels and lines in sync with the mode legend and zoom controls.
+    const colors=['#196b60','#915818','#78559c'],labels=['Surface','Hidden 1','Hidden 2'],names=['Jₛ','J₁','J₂'];
     const activeEvent=focusAt(state.travel*data.length);
     const plotSamples=[...data.samples];
     const scale=window.GeodesicJacobiGraphScale;
@@ -1314,11 +1355,11 @@
       const vanishes=!!activeEvent&&(k===0?activeEvent.surface:activeEvent.hidden);
       c.save();
       if(vanishes){c.fillStyle=colors[k]+'13';c.fillRect(left-4,mid-row*.46,right-left+8,row*.92);}
-      c.strokeStyle='#deded4';c.lineWidth=1;c.beginPath();c.moveTo(left,mid);c.lineTo(right,mid);c.stroke();
-      c.fillStyle=colors[k];c.font='bold 13px system-ui';c.textAlign='left';c.fillText(names[k],0,mid-2);
-      c.font='10px system-ui';c.fillText(labels[k],0,mid+13);
+      c.strokeStyle='#ded7cd';c.lineWidth=1;c.beginPath();c.moveTo(left,mid);c.lineTo(right,mid);c.stroke();
+      c.fillStyle=colors[k];c.font="italic 16px Georgia, 'Iowan Old Style', Baskerville, 'Times New Roman', serif";c.textAlign='left';c.fillText(names[k],3,mid-2);
+      c.font='11px system-ui, sans-serif';c.fillText(labels[k],3,mid+13);
       c.save();c.beginPath();c.rect(left,top+row*k+2,right-left,row-4);c.clip();
-      c.strokeStyle='#dbe5dd';c.lineWidth=.8;c.setLineDash([2,4]);
+      c.strokeStyle='#ded7cd';c.lineWidth=.8;c.setLineDash([2,4]);
       for(const sign of [-1,1]){c.beginPath();c.moveTo(left,mid+sign*amp);c.lineTo(right,mid+sign*amp);c.stroke();}
       c.setLineDash([]);
       c.beginPath();plotSamples.forEach((p,i)=>{
@@ -1335,14 +1376,14 @@
       if(vanishes){
         const x=left+(right-left)*state.travel;
         c.beginPath();c.arc(x,mid,7,0,TAU);c.strokeStyle=colors[k];c.lineWidth=2;c.stroke();
-        c.font='bold 11px system-ui';c.textAlign=x>right-65?'right':'left';
+        c.font='600 12px system-ui, sans-serif';c.textAlign=x>right-65?'right':'left';
         c.fillText(names[k]+' = 0',x>right-65?x-10:x+10,mid-12);
       }
       c.restore();
     }
-    const x=left+(right-left)*state.travel;c.strokeStyle='#173c49';c.lineWidth=1;c.setLineDash([3,3]);
+    const x=left+(right-left)*state.travel;c.strokeStyle='#813f49';c.lineWidth=1;c.setLineDash([3,3]);
     c.beginPath();c.moveTo(x,top-8);c.lineTo(x,bottom+3);c.stroke();c.setLineDash([]);
-    c.fillStyle='#526970';c.font='10px system-ui';c.textAlign='left';c.fillText('x · 0',left,h-7);c.textAlign='right';c.fillText(`y · ${data.length.toFixed(2)}`,right,h-7);
+    c.fillStyle='#6a625a';c.font='11px system-ui, sans-serif';c.textAlign='left';c.fillText('x · 0',left,h-7);c.textAlign='right';c.fillText(`y · ${data.length.toFixed(2)}`,right,h-7);
     node.setAttribute('aria-label',`Three separate fields Jₛ, J₁, and J₂ with independent vertical zoom ${graphZoom.map(v=>scale.format(v)+' times').join(', ')}. Large peaks are clipped within their own rows. ${activeEvent?FieldExplanation.describe(data,state.travel*data.length,activeEvent).title+'. ':''}${data.interiorEvents.length} interior conjugate events contribute Morse index ${data.index}. Cursor at ${Math.round(state.travel*100)} percent.`);
   }
   function updateDetails() {
@@ -1756,6 +1797,7 @@
     if(state.surgery&&state.cutawayDock)event.preventDefault();
   });
   const resizeObserver=new ResizeObserver(requestDraw);resizeObserver.observe(canvas);resizeObserver.observe($('jacobi'));
+  new ResizeObserver(()=>requestAnimationFrame(layoutTimeline)).observe($('conjugate-timeline'));
   neckViewer=window.GeodesicNeckExplanation.create($('neck-explanation-view'),{onChange:requestDraw});
   neckResize=window.GeodesicNeckViewResize.create({
     workspace:$('workspace'),sceneColumn:$('observation-console'),

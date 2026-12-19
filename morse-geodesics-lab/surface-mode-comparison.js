@@ -6,7 +6,7 @@
   if(root)root.GeodesicSurfaceModeComparison=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(focusControls){
   'use strict';
-  const COLORS=['#c8794d','#8c6c1d'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const COLORS=['#a24b22','#795b0c'],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const number=x=>Number(x).toExponential(3),percent=x=>x===0?'0%':(x>0?'+':'−')+Math.abs(100*x).toPrecision(3)+'%';
   function surfaceFocus(data,mode){
     return focusControls()?.eventChoices(data).find(choice=>choice.type==='surface'&&choice.mode===mode)||null;
@@ -65,9 +65,15 @@
       const width=560,height=90,left=12,right=548,mid=44;
       const paths=profiles.map((p,i)=>{
         const points=shapeSamples(p),d=points.map((row,j)=>(j?'L':'M')+(left+(right-left)*row.s/T()).toFixed(3)+' '+(mid-30*row.f).toFixed(3)).join(' ');
-        return `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="${mode===i+1?3:2}" opacity="${mode===i+1?1:.65}"/>`;
+        return `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="${mode===i+1?3:2}" opacity="${mode===i+1?1:.8}" vector-effect="non-scaling-stroke"${i===1?' stroke-dasharray="5 3"':''}/>`;
       }).join('');
-      return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Computed surface Hessian modes 1 and 2 on the same fixed segment. Orange: mode 1; gold: mode 2. Vertical height is signed sideways displacement per unit push."><path d="M${left} ${mid}H${right}" stroke="#b4c5b0" stroke-dasharray="3 3"/>${paths}<text x="${left}" y="86">x · 0</text><text x="${right}" y="86" text-anchor="end">p · T=${T().toFixed(3)}</text></svg>`;
+      // Stretch only the plotted interval. The labels retain their natural dimensions on a narrow panel.
+      return `<svg role="img" aria-label="Computed surface Hessian modes 1 and 2 on the same fixed segment. Solid orange: mode 1. Dashed gold: mode 2. Vertical height is signed sideways displacement per unit push.">
+        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+          <path d="M${left} ${mid}H${right}" stroke="var(--paper-control-border)" stroke-dasharray="3 3"/>${paths}
+        </svg>
+        <text x="2%" y="100%" dy="-4">x · 0</text><text x="98%" y="100%" dy="-4" text-anchor="end">p · T=${T().toFixed(3)}</text>
+      </svg>`;
     }
     function refresh(){
       const ready=usable()&&!pending&&!rangePending&&!error&&profiles.length===2&&cap>0;

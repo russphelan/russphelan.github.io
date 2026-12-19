@@ -114,10 +114,10 @@ function fakeComponent(options={},box={width:700,height:330},environment={}){
    append(child){this.children.push(child);},querySelectorAll(){return this.children;}});}
  let path=[];
  const ctx={setTransform(){},clearRect(){draws++;},createLinearGradient(){return {addColorStop(){}};},fillRect(){},
-   beginPath(){path=[];},moveTo(x,y){path.push([x,y]);},lineTo(x,y){path.push([x,y]);},arc(){},setLineDash(){},closePath(){},
+   beginPath(){path=[];},moveTo(x,y){path.push([x,y]);},lineTo(x,y){path.push([x,y]);},arc(){},setLineDash(dash){this.dash=dash;},closePath(){},
    fill(){fills.push({color:this.fillStyle,alpha:this.globalAlpha,points:path.slice()});},
-   stroke(){strokes.push({color:this.strokeStyle,alpha:this.globalAlpha,points:path.slice()});},
-   measureText(text){return {width:text.length*5};},fillText(text){labels.push(text);texts.push({text,color:this.fillStyle});}};
+   stroke(){strokes.push({color:this.strokeStyle,alpha:this.globalAlpha,points:path.slice(),dash:this.dash});},
+   measureText(text){return {width:text.length*5};},strokeText(){},fillText(text){labels.push(text);texts.push({text,color:this.fillStyle});}};
  const nodes={};for(const name of ['canvas','play','position','position-value','gain','gain-value','reset','events','readout','scale','note','field-ring-legend'])nodes[name]=element();
  nodes.canvas.getContext=()=>ctx;nodes.canvas.getBoundingClientRect=()=>({left:0,top:0,...box});
  const doc=events({hidden:false,handlers:{},createElement:element,
@@ -129,7 +129,7 @@ function fakeComponent(options={},box={width:700,height:330},environment={}){
 }
 
 function globalFieldBounds(view){
- const points=view.strokes.filter(row=>/^#(?:f4ba71|c4abff)(?:e6|48)$/.test(row.color)).flatMap(row=>row.points);
+ const points=view.strokes.filter(row=>/^#(?:915818|78559c)(?:ff|b8)$/.test(row.color)).flatMap(row=>row.points);
  assert.ok(points.length>100,'The bounds must describe the actual signed Jacobi traces.');
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
@@ -148,6 +148,21 @@ test('coordinated traversal keeps the requested thumb while displaying only its 
  view.component.setContext({position:9.6,requestedPosition:null});assert.equal(view.nodes.position.value,80000);
  assert.doesNotMatch(view.nodes.position.attributes['aria-valuetext'],/Requested/);
  view.component.setContext({data:data(2),position:1});assert.equal(view.nodes.position.value,50000);
+});
+
+test('each signed field keeps a continuous dash pattern on narrow panes and changes shade at the traveler',()=>{
+ const view=fakeComponent({}, {width:272,height:160});
+ view.component.setContext({active:true,data:data(12),position:3});
+ for(const color of ['#915818','#78559c']){
+  const passed=view.strokes.filter(row=>row.color===color+'ff'),ahead=view.strokes.filter(row=>row.color===color+'b8');
+  assert.equal(passed.length,2);assert.equal(ahead.length,2);
+  for(const pair of [passed,ahead]){
+   assert.deepEqual(pair[0].dash,[4,5]);assert.deepEqual(pair[1].dash,[]);
+   assert.ok(pair.every(row=>row.points.length>40));
+  }
+  for(let i=0;i<2;i++)assert.deepEqual(passed[i].points.at(-1),ahead[i].points[0]);
+ }
+ view.component.destroy();
 });
 
 test('the whole-path fields fill the resized global pane within the available aspect ratio',()=>{
@@ -187,8 +202,8 @@ test('short and long global fields fit extreme pane shapes while preserving the 
   view.component.setContext({active:true,data:data(length,events),position:length/2});
   const directionRatio=()=>{
    const bounds=globalFieldBounds(view),center=(bounds.top+bounds.bottom)/2;
-   const ordinate=color=>view.strokes.find(row=>row.color===color&&row.points.length===2).points[1][1]-center;
-   return ordinate('#f4ba71e6')/ordinate('#c4abffe6');
+   const ordinate=color=>view.strokes.find(row=>row.color===color&&!row.dash.length).points[1][1]-center;
+   return ordinate('#915818ff')/ordinate('#78559cff');
   };
   const initial=directionRatio();
   view.clear();view.nodes.canvas.handlers.keydown({key:'ArrowRight',preventDefault(){}});
@@ -218,7 +233,7 @@ test('global auto-fitting does not cancel an explicitly requested field magnific
 
 test('the finite hidden push field has a signed band and arrows in both directions, disappearing exactly at zero push',()=>{
  const d=data(),T=6;
- for(const [direction,color]of [[1,'#4db8ff'],[2,'#b86eff']]){
+ for(const [direction,color]of [[1,'#1468a0'],[2,'#783cb2']]){
   const view=fakeComponent(),samples=Array.from({length:81},(_,i)=>{
    const s=T*i/80,y=.08*Math.sin(2*Math.PI*i/80);
    return {s,y:direction===1?[y,0]:[0,y]};
@@ -252,26 +267,26 @@ test('selected hidden direction metadata preserves physical coordinates and the 
 test('the optional cutaway uses the main hidden direction colors without rescaling a switched push',()=>{
  const view=fakeComponent(),d=data(),packet=direction=>({type:'hidden',T:6,hiddenDirection:direction,
    samples:[{s:0,y:[0,0]},{s:3,y:direction===1?[.08,0]:[0,.08]},{s:6,y:[0,0]}]});
- for(const [direction,color]of [[1,'#4db8ff'],[2,'#b86eff'],[1,'#4db8ff']]){
+ for(const [direction,color]of [[1,'#1468a0'],[2,'#783cb2'],[1,'#1468a0']]){
   view.clear();view.component.setContext({active:true,data:d,position:6,deformation:packet(direction)});
   const finite=view.strokes.filter(s=>s.color===color&&s.points.length===2);
   assert.equal(finite.length,2,'The finite path segments use the selected main-view color.');
   assert.equal(view.root.dataset.deformationMagnification,'30');assert.equal(view.root.dataset.hiddenDirection,String(direction));
   assert.equal(view.component.getState().deformation.maxRadius,.08);
   assert.ok(view.texts.some(t=>t.text==='Finite push · direction '+direction&&t.color===color));
-  assert.ok(view.texts.some(t=>t.text==='Direction 1'&&t.color==='#4db8ff'));
-  assert.ok(view.texts.some(t=>t.text==='Direction 2'&&t.color==='#b86eff'));
+  assert.ok(view.texts.some(t=>t.text==='Direction 1'&&t.color==='#1468a0'));
+  assert.ok(view.texts.some(t=>t.text==='Direction 2'&&t.color==='#783cb2'));
   assert.ok(view.labels.includes('FINITE HIDDEN PUSH · direction '+direction+' · transverse ×30.0'));
   assert.match(view.nodes.canvas.attributes['aria-label'],new RegExp('hidden direction '+direction));
   assert.match(view.nodes.readout.textContent,new RegExp('hidden direction '+direction));
  }
  view.clear();view.component.setContext({study:{type:'hidden',T:6,hiddenDirection:2},deformation:null});
  assert.match(view.nodes.readout.textContent,/direction 2 is not yet available/);
- assert.ok(view.texts.some(t=>t.text==='Direction 2'&&t.color==='#b86eff'));
+ assert.ok(view.texts.some(t=>t.text==='Direction 2'&&t.color==='#783cb2'));
  assert.equal(view.nodes['gain-value'].textContent,'30.00×','Preparation keeps the optional view scale independent of the main display.');
  assert.throws(()=>view.component.setContext({study:{type:'hidden',T:6,hiddenDirection:3}}),/Hidden direction/);
  view.clear();view.component.setContext({study:null,deformation:{type:'hidden',T:6,samples:packet(1).samples}});
- assert.equal(view.strokes.filter(s=>s.color==='#6de8ff').length,2,'Legacy studies retain their old styling.');
+ assert.equal(view.strokes.filter(s=>s.color==='#006e82').length,2,'Legacy studies retain a distinct deformation color.');
  assert.ok(view.labels.includes('A axis')&&view.labels.includes('B axis'));view.component.destroy();
 });
 
@@ -300,14 +315,14 @@ test('deformation-only changes repaint the actual finite curve and restore ordin
  assert.equal(view.root.dataset.deformationMagnification,'30');
  assert.match(view.nodes.readout.textContent,/both endpoints are pinned/);
  assert.ok(view.labels.includes('p(T) · pinned'));assert.ok(view.labels.includes('Finite push'));
- const first=view.strokes.filter(s=>s.color==='#6de8ff');assert.equal(first.length,2);
+ const first=view.strokes.filter(s=>s.color==='#006e82');assert.equal(first.length,2);
  const previous=JSON.stringify(first.map(s=>s.points));
  view.clear();view.component.setContext({deformation:packet(.1)});
- const changed=view.strokes.filter(s=>s.color==='#6de8ff');assert.equal(changed.length,2);
+ const changed=view.strokes.filter(s=>s.color==='#006e82');assert.equal(changed.length,2);
  assert.notEqual(JSON.stringify(changed.map(s=>s.points)),previous);
  assert.equal(view.component.getState().deformation.maxRadius,.1);
  view.clear();view.component.setContext({deformation:{type:'surface',T:6}});
- assert.equal(view.strokes.filter(s=>s.color==='#6de8ff').length,0);
+ assert.equal(view.strokes.filter(s=>s.color==='#006e82').length,0);
  assert.match(view.nodes.readout.textContent,/surface deformation is shown on the torus/);
  view.clear();view.component.setContext({deformation:null});
  assert.equal(view.root.dataset.deformation,'');assert.equal(view.component.getState().deformation,null);
@@ -322,7 +337,7 @@ test('compact finite views emphasize the reference push without normalizing ampl
  const view=fakeComponent({}, {width:520,height:160}),d=data(),packet=(a,b=0)=>({type:'hidden',T:6,
    samples:[{s:0,y:[0,0]},{s:3,y:[a,b]},{s:6,y:[0,0]}]});
  view.component.setContext({active:true,data:d,position:6,deformation:packet(.06)});
- const peak=()=>view.strokes.filter(s=>s.color==='#6de8ff')[0].points.at(-1)[1];
+ const peak=()=>view.strokes.filter(s=>s.color==='#006e82')[0].points.at(-1)[1];
  const center=(34+160-28)/2,small=peak();
  view.clear();view.component.setContext({deformation:packet(.12)});
  const large=peak();assert.ok(Math.abs(large-center)>30,'A full permitted push stays prominent in the compact pane.');
@@ -330,7 +345,7 @@ test('compact finite views emphasize the reference push without normalizing ampl
  assert.ok(view.labels.includes('A axis'));assert.ok(view.labels.includes('B axis'));
  for(const [a,b]of [[.12,0],[0,.12],[.12/Math.sqrt(2),.12/Math.sqrt(2)],[.12/Math.sqrt(2),-.12/Math.sqrt(2)]]){
   view.clear();view.component.setContext({deformation:packet(a,b)});
-  const points=view.strokes.filter(s=>s.color==='#6de8ff').flatMap(s=>s.points);
+  const points=view.strokes.filter(s=>s.color==='#006e82').flatMap(s=>s.points);
   assert.ok(points.every(p=>p[1]>=30-1e-10&&p[1]<=137+1e-10),'Default gain fits the permitted physical push.');
   assert.equal(view.root.dataset.pushClipped,'false');
  }
@@ -343,7 +358,7 @@ test('compact finite views emphasize the reference push without normalizing ampl
 
 test('the study segment fills the horizontal frame independently of the unused original tail',()=>{
  const box={width:620,height:280},view=fakeComponent({},box),packet={type:'hidden',T:3,samples:[{s:0,y:[0,0]},{s:1.5,y:[.06,.06]},{s:3,y:[0,0]}]};
- const finite=()=>view.strokes.filter(s=>s.color==='#6de8ff').flatMap(s=>s.points);
+ const finite=()=>view.strokes.filter(s=>s.color==='#006e82').flatMap(s=>s.points);
  view.component.setContext({active:true,data:data(12),position:3,deformation:packet});
  const first=finite(),start=first[0],end=first.at(-1);
  assert.equal(start[0],50);assert.equal(end[0],570);assert.ok((end[0]-start[0])/box.width>.8);
@@ -361,7 +376,7 @@ test('the study segment fills the horizontal frame independently of the unused o
 test('the default study camera shows equal hidden pushes and preserves user camera choices',()=>{
  const view=fakeComponent({}, {width:600,height:280}),d=data(),packet={type:'hidden',T:6,
   samples:[{s:0,y:[0,0]},{s:3,y:[.12/Math.sqrt(2),.12/Math.sqrt(2)]},{s:6,y:[0,0]}]};
- const peak=()=>view.strokes.filter(s=>s.color==='#6de8ff')[0].points.at(-1);
+ const peak=()=>view.strokes.filter(s=>s.color==='#006e82')[0].points.at(-1);
  view.component.setContext({active:true,data:d,position:6,deformation:packet});
  const original=peak(),center=(34+280-28)/2;
  assert.ok(Math.abs(original[1]-center)>100,'Equal A/B coefficients must not be almost edge-on by default.');
@@ -394,7 +409,7 @@ test('fixed-endpoint studies disable cutaway playback and hide the absent field-
 test('local study framing is independent of finite-result readiness and can be cleared throughout a slider hold',()=>{
  const view=fakeComponent({onPlay(){}}),d=data(),study={type:'hidden',T:3,magnification:30};
  const packet={...study,samples:[{s:0,y:[0,0]},{s:1.5,y:[.06,0]},{s:3,y:[0,0]}]};
- const finite=()=>view.strokes.filter(s=>s.color==='#6de8ff');
+ const finite=()=>view.strokes.filter(s=>s.color==='#006e82');
  view.component.setContext({active:true,data:d,position:3,study,deformation:null});
  assert.equal(view.root.dataset.framing,'study-segment');assert.equal(view.root.dataset.displayEnd,'3');
  assert.equal(finite().length,0,'Pending samples must not be replaced by an invented finite push.');
@@ -428,8 +443,8 @@ function animatedView(reducedMotion=false){
  const packet={...study,samples:[{s:0,y:[0,0]},{s:1.5,y:[.06,.04]},{s:3,y:[0,0]}]};
  view.component.setContext({active:true,data:data(12),position:3});
  return {...view,clock,study,packet,
-  axis:()=>view.strokes.filter(s=>s.color==='#dff9e9').at(-1).points,
-  finite:()=>view.strokes.filter(s=>s.color==='#6de8ff').at(-1)?.points};
+  axis:()=>view.strokes.filter(s=>s.color==='#196b60').at(-1).points,
+  finite:()=>view.strokes.filter(s=>s.color==='#006e82').at(-1)?.points};
 }
 
 test('camera transition continuously expands the same segment without changing its fields or physical push',()=>{
@@ -581,7 +596,7 @@ function navigableView(box={width:700,height:330}){
  return {...v,navigation:()=>handlers,cancellations:()=>cancellations,destructions:()=>destructions};
 }
 const closePixel=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<tolerance,a+' differs from '+b);
-const passedAxis=v=>v.strokes.find(row=>row.color==='#dff9e9').points;
+const passedAxis=v=>v.strokes.find(row=>row.color==='#196b60').points;
 
 test('shared touch navigation anchors simultaneous pan and pinch without changing hidden magnification or physical data',()=>{
  const v=navigableView(),d=data(12),original=JSON.stringify(d);
@@ -654,11 +669,11 @@ test('close-up focus picks visible line interiors between widely separated sampl
  for(const finite of [false,true]){
   const v=navigableView(),d=data(12),packet={type:'hidden',T:6,samples:[{s:0,y:[0,0]},{s:3,y:[.06,0]},{s:6,y:[0,0]}]};
   v.component.setContext({active:true,data:d,position:2,...(finite?{deformation:packet}:{})});
-  const input=v.navigation(),pick=finite?v.strokes.filter(row=>row.color==='#6de8ff')[0].points.at(-1):passedAxis(v).at(-1);
+  const input=v.navigation(),pick=finite?v.strokes.filter(row=>row.color==='#006e82')[0].points.at(-1):passedAxis(v).at(-1);
   input.onFocus({x:pick[0],y:pick[1]});v.clear();
   input.onTransform({from:{x:350,y:168},to:{x:350,y:168},factor:1e-9});
-  const state=v.component.getState(),line=finite?v.strokes.filter(row=>row.color==='#6de8ff').at(-1).points:
-   v.strokes.find(row=>row.color==='#a7d8cb70').points;
+  const state=v.component.getState(),line=finite?v.strokes.filter(row=>row.color==='#006e82').at(-1).points:
+   v.strokes.find(row=>row.color==='#196b60b8').points;
   const t=finite?.005:2.025/12,spot={x:interpolatePixel(line[0][0],line[1][0],t),y:interpolatePixel(line[0][1],line[1][1],t)};
   assert.ok(spot.x>0&&spot.x<700&&spot.y>0&&spot.y<330,'The target lies on a visible line interior.');
   if(finite)assert.ok(Math.hypot(spot.x-line[0][0],spot.y-line[0][1])>32,'The visible finite-curve point is far from its sample vertices.');

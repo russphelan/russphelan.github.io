@@ -4,11 +4,11 @@
   .page-shell{padding:12px 16px 16px}
   .experiment-bar{gap:6px 12px}
   .topology-strip{gap:5px}
-  .topology-strip h2,.path-view-control{font-size:11px}
+  .path-view-control{font-size:12px}
   .surface-choices>button{min-width:40px;min-height:40px;padding:5px 8px;font-size:12px}
   .add-button,#neck-explanation-toggle{min-height:40px;font-size:11px;padding:5px 8px}
   #experience-mode,#path-view{min-height:44px;font-size:12px;padding-top:7px;padding-bottom:7px}
-  .scene-options label{min-height:40px;font-size:11px;gap:7px}
+  .scene-options label{min-height:40px;font-size:12px;gap:7px}
   .scene-options input,.pause-at-field input,.neck-follow input{width:18px;height:18px}
 
   /* Reserve room for the taller touch controls below the observation panes. */
@@ -77,8 +77,34 @@
   .offline-install-actions button{min-height:44px;font-size:12px}
 }
 
+@media (min-width:701px) and (max-width:790px) and (pointer:coarse){
+  .workspace.cutaway-study:not(.neck-explaining) .scene-toolbar{left:3px;right:3px;max-width:none;gap:0;justify-content:center}
+  .workspace.cutaway-study:not(.neck-explaining) .scene-toolbar .camera-view{max-width:68px;padding-inline:4px}
+  .workspace.cutaway-study:not(.neck-explaining) .scene-toolbar .camera-fit{padding-inline:4px}
+  .workspace.cutaway-study:not(.neck-explaining) .scene-bottomline{font-size:10px}
+}
+
 /* In landscape the push slider must fit below both observation panes. */
 @media (min-width:701px) and (pointer:coarse) and (orientation:landscape){
   .workspace.downhill-active,.workspace:is(.presenting,.showcasing).downhill-active{--primary-height:clamp(285px,calc(100dvh - 515px),600px)}
   .workspace.downhill-active.surface-mode-study,.workspace:is(.presenting,.showcasing).downhill-active.surface-mode-study{--primary-height:clamp(260px,calc(100dvh - 580px),600px)}
+}
+
+/* Leave the camera gesture surface available between touch controls. */
+@media (max-width:700px) and (any-pointer:coarse){
+  #experience-mode,#path-view,.experiment-bar button,.scene-options label,.pause-at-field,
+  .play-button,.speed-label select,.catalog-heading-row select,.workspace .curve-list>button,
+  .ribbon-controls :is(select,button),.advanced-controls :is(select,button),.ambient-explorer :is(select,button),
+  .cutaway-controls button,.jacobi-graph-scales button,.showcase-bar button,.presentation-actions button{min-height:40px}
+  .scene-options input,.pause-at-field input{width:17px;height:17px}
+  .workspace:not(.neck-explaining) .scene-toolbar button{min-height:40px;min-width:34px}
+  .workspace:not(.neck-explaining) .scene-toolbar .view-resize-reset{width:34px}
+  .workspace:not(.neck-explaining) .scene-toolbar .camera-fit{padding:0 5px}
+  .workspace:not(.neck-explaining) .toolbar-divider{margin:0 1px}
+  .workspace .selection-panel input[type=range],.catalog-panel input[type=range],
+  .jacobi-graphs input[type=range],.ambient-explorer input[type=range],.advanced-controls input[type=range]{height:36px}
+  .travel-track{padding-top:2px}
+  .workspace summary,.page-shell>details>summary{min-height:40px}
+  .workspace .downhill-controls button,.workspace .downhill-controls select,.cutaway-events button{min-height:36px}
+  .workspace.cutaway-study .hidden-neighborhood-details>summary{min-height:36px}
 }

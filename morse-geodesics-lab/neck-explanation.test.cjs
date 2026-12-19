@@ -23,7 +23,7 @@ function fixture({linked}={}){
  return {view,root,nodes,doc,drawing,notifications,inspections,draws:()=>draws,scheduled:()=>scheduled,observed:()=>observed,disconnected:()=>disconnected,
   set(next){view.setContext({active:true,ready:true,geometry:.72,joinProgress:.5,phase:'construct',paused:true,fromCount:1,constructionId:1,...next});}};
 }
-const goldStroke=v=>v.drawing.canvas.find(c=>c[0]==='stroke'&&c[1]==='#f4c56c'&&c[2]===2);
+const goldStroke=v=>v.drawing.canvas.find(c=>c[0]==='stroke'&&c[1]==='#8b610d'&&c[2]===2);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} versus ${b}`);
 
 test('both optional canvases stop while closed or hidden and never schedule their own animation clock',()=>{
@@ -114,12 +114,12 @@ test('optional symmetry turns the populated surroundings while the gold core and
  assert.equal(v.nodes['symmetry-panel'].hidden,true);v.nodes.symmetry.handlers.click();
  assert.equal(v.nodes['symmetry-panel'].hidden,false);assert.equal(v.nodes.symmetry.attributes['aria-expanded'],'true');
  const center=command=>command[2][0].slice(1,3);
- const blueStart=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#83c7ef');
- const violetStart=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#c6adff');
+ const blueStart=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#1468a0');
+ const violetStart=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#783cb2');
  assert.ok(blueStart&&violetStart,'The entire population includes highlighted opposite landmarks.');
  v.nodes.reversal.value='100';v.nodes.reversal.handlers.input();
- const blueEnd=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#83c7ef');
- const violetEnd=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#c6adff');
+ const blueEnd=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#1468a0');
+ const violetEnd=v.drawing.canvas.find(c=>c[0]==='fill'&&c[1]==='#783cb2');
  const same=(a,b)=>assert.ok(Math.hypot(...center(a).map((x,i)=>x-center(b)[i]))<1e-10);
  same(blueEnd,violetStart);same(violetEnd,blueStart);
  assert.equal(JSON.stringify(goldStroke(v)),gold);assert.equal(v.view.selection().station,station);
@@ -151,7 +151,7 @@ test('pre-cut material is labeled preview and explanations distinguish the local
 
 
 test('the active close-up aligns two populated neighborhoods and joins matching patches without contracting them',()=>{
- const v=fixture({linked:false}),cores=()=>v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='#f4c56c'&&c[2]===2);
+ const v=fixture({linked:false}),cores=()=>v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='#8b610d'&&c[2]===2);
  const dimensions=command=>{
   const points=command[3].filter(p=>p[0]==='move'||p[0]==='line');
   return [Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[2]))-Math.min(...points.map(p=>p[2]))];
@@ -199,11 +199,11 @@ test('the joined close-up magnifies smoothly into the scanner and manual inspect
 
 test('matching fills normal-disc interiors all around both loops and keeps their longitudinal connections whole',()=>{
  const v=fixture({linked:false});v.set({geometry:.5,joinProgress:0});
- const discs=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='rgba(153,178,229,.055)');
+ const discs=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='rgba(99,112,155,.065)');
  assert.equal(discs.length,12,'Six equally emphasized transverse discs appear in each neighborhood.');
  assert.ok(discs.every(c=>c[3]===1),'No sampled disc receives a local spotlight.');
- assert.equal(v.drawing.canvas.filter(c=>c[0]==='fill'&&/244,197,108|131,199,239,.25|198,173,255,.25/.test(c[1])).length,0,'The joining view has no isolated bright inspection disc.');
- const cores=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#f4c56c');
+ assert.equal(v.drawing.canvas.filter(c=>c[0]==='fill'&&/208,155,60|42,110,158,.25|112,71,165,.25/.test(c[1])).length,0,'The joining view has no isolated bright inspection disc.');
+ const cores=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#8b610d');
  assert.equal(cores.length,12);
  const positions=cores.slice(0,6).map(c=>c[2][0].slice(1,3));
  assert.ok(Math.max(...positions.map(p=>p[0]))-Math.min(...positions.map(p=>p[0]))>50);
@@ -214,7 +214,7 @@ test('matching fills normal-disc interiors all around both loops and keeps their
   const origin=guide[3][0].slice(1,3);
   assert.ok(Math.min(...positions.map(p=>Math.hypot(p[0]-origin[0],p[1]-origin[1])))>1,'Ambient matching also occurs away from the gold core.');
  }
- const loops=v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='rgba(131,199,239,.20)');
+ const loops=v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='rgba(42,110,158,.20)');
  assert.equal(loops.length,24);
  for(const loop of loops)assert.deepEqual(loop[3][0].slice(1),loop[3].at(-1).slice(1),'Full longitudinal loops have no residual scanner wedge seam.');
  assert.match(v.nodes.canvas.attributes['aria-label'],/interior and boundary landmarks throughout D2 times S1/i);
@@ -224,14 +224,14 @@ test('matching fills normal-disc interiors all around both loops and keeps their
 
 test('whole-neighborhood matching does not select a gluing disc and fades continuously into one-disc scanner inspection',()=>{
  const withoutSurfaceMarker=commands=>{
-  const paths=new Set(commands.filter(c=>c[0]==='fill'&&c[1]==='#42e3c0').map(c=>JSON.stringify(c[2])));
-  return commands.filter(c=>!(c[0]==='fill'&&c[1]==='#42e3c0')&&!(c[0]==='stroke'&&c[1]==='#e4f5ec'&&paths.has(JSON.stringify(c[3]))));
+  const paths=new Set(commands.filter(c=>c[0]==='fill'&&c[1]==='#177142').map(c=>JSON.stringify(c[2])));
+  return commands.filter(c=>!(c[0]==='fill'&&c[1]==='#177142')&&!(c[0]==='stroke'&&c[1]==='#fffefa'&&paths.has(JSON.stringify(c[3]))));
  };
  const v=fixture({linked:false});v.set({geometry:.5,joinProgress:0,theta:0});const whole=JSON.stringify(withoutSurfaceMarker(v.drawing.canvas));
  v.view.setContext({theta:1.25});assert.equal(JSON.stringify(withoutSurfaceMarker(v.drawing.canvas)),whole,'Only the green surface point moves; changing inspection angle cannot privilege one joining disc.');
  v.view.setContext({geometry:.94,joinProgress:1});
- const family=()=>v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='rgba(153,178,229,.055)');
- const local=()=>v.drawing.canvas.filter(c=>c[0]==='fill'&&['rgba(131,199,239,.25)','rgba(198,173,255,.25)'].includes(c[1]));
+ const family=()=>v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='rgba(99,112,155,.065)');
+ const local=()=>v.drawing.canvas.filter(c=>c[0]==='fill'&&['rgba(42,110,158,.25)','rgba(112,71,165,.25)'].includes(c[1]));
  assert.equal(family().length,6,'Both entire neighborhoods identify together.');assert.equal(local().length,0);
  v.view.setContext({geometry:.97});const blend=v.view.selection().scannerBlend;
  assert.equal(family().length,6);for(const command of family())near(command[3],1-blend);
@@ -246,7 +246,7 @@ test('whole-neighborhood matching does not select a gluing disc and fades contin
 });
 
 test('one green surface point remains visible through joining and scanner handoff while coral landmarks stay off surface',()=>{
- const v=fixture({linked:false}),green=key=>v.drawing[key].filter(c=>c[0]==='fill'&&c[1]==='#42e3c0');
+ const v=fixture({linked:false}),green=key=>v.drawing[key].filter(c=>c[0]==='fill'&&c[1]==='#177142');
  const frames=[{geometry:.5,joinProgress:0},{geometry:.8,joinProgress:.65},{geometry:.94,joinProgress:1},
   {geometry:.97,joinProgress:1},{geometry:.999999,joinProgress:1},{geometry:1,joinProgress:1,completed:true}];
  const snapshots=[];
@@ -258,15 +258,15 @@ test('one green surface point remains visible through joining and scanner handof
   }
   const marker=green('canvas')[0],lastFill=v.drawing.canvas.filter(c=>c[0]==='fill').at(-1);
   assert.equal(lastFill,marker,'The surface point paints above guides and nearby landmarks.');
-  const coral=v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='#ff9b85');
+  const coral=v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='#b44432');
   const expected=frame.geometry<.94?12:frame.geometry<1?6:0;
   assert.equal(coral.length,expected,'Six numbered off-surface landmarks per visible neighborhood fade away at scanner handoff.');
   if(frame.geometry===.5){
-   const cores=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#f4c56c').map(c=>c[2][0].slice(1,3));
+   const cores=v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#8b610d').map(c=>c[2][0].slice(1,3));
    for(let i=0;i<coral.length;i++){
     const p=coral[i][3][0];assert.ok(Math.hypot(p[1]-cores[i][0],p[2]-cores[i][1])>1,'Coral markers lie off their normal-disc centers on the gold surface.');
    }
-   assert.equal(v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#ff9b85').length,6,'Existing references are filled; incoming references remain outlined.');
+   assert.equal(v.drawing.canvas.filter(c=>c[0]==='fill'&&c[1]==='#b44432').length,6,'Existing references are filled; incoming references remain outlined.');
   }
   snapshots.push(JSON.stringify(v.drawing.canvas));
  }
@@ -280,7 +280,9 @@ test('one green surface point remains visible through joining and scanner handof
  v.view.destroy();
 });
 
-const linkedColors=['#83c7ef','#c6adff'];
+// Canvas sizes in the fixture are 340 × 170, including the two caption rows.
+const overviewPlotHeight=170-2*14,scannerPlotHeight=170-2*20;
+const linkedColors=['#1468a0','#783cb2'];
 const linkedLabels=commands=>commands.filter(c=>c[0]==='text'&&['A','B'].includes(c[2]));
 const linkedDots=(commands,radius)=>commands.filter(c=>c[0]==='stroke'&&linkedColors.includes(c[1])&&c[2]===1.4&&c[3][0]?.[0]==='arc'&&Math.abs(c[3][0][3]-radius)<1e-10);
 const pointOf=command=>command[3][0].slice(1,3);
@@ -291,7 +293,7 @@ test('linking starts enabled, preserves construction state, and can be hidden an
  assert.equal(before.linked,true);assert.equal(v.root.dataset.linked,'true');assert.equal(v.nodes['link-toggle'].attributes['aria-pressed'],'true');
  for(const key of ['overview','canvas']){
   assert.deepEqual(linkedLabels(v.drawing[key]).map(c=>c[2]),['A','B','A','B']);
-  assert.equal(v.drawing[key].filter(c=>c[0]==='fill'&&c[1]==='#42e3c0').length,1,'The shared green surface point remains unique.');
+  assert.equal(v.drawing[key].filter(c=>c[0]==='fill'&&c[1]==='#177142').length,1,'The shared green surface point remains unique.');
  }
  v.nodes['link-toggle'].handlers.click();
  assert.equal(v.view.snapshot().linked,false);assert.equal(v.root.dataset.linked,'false');assert.equal(v.nodes['link-toggle'].attributes['aria-pressed'],'false');
@@ -310,9 +312,9 @@ test('A and B use the identical ambient coordinates in the longitudinal and enla
  const upper=v.drawing.overview,lower=v.drawing.canvas;
  const upperDots=linkedDots(upper,3.5),lowerDots=linkedDots(lower,4.2);
  assert.equal(upperDots.length,4);assert.equal(lowerDots.length,4);
- const upperScreen=p=>[170+340/5.65*(1.45*p[0]+.30*p[1]),170*.55+170/3.45*(.16*p[0]+.25*p[1]-.85*p[2])];
- const cy=Math.cos(.42),sy=Math.sin(.42),sp=Math.sin(.68),cp=Math.cos(.68),scale=Math.min(340*.15,170*.31);
- const lowerScreen=(p,side)=>[170+side*340*.27+scale*(cy*p[0]-sy*p[1]),170*.56-scale*(sp*(sy*p[0]+cy*p[1])+cp*p[2])];
+ const upperScreen=p=>[170+340/5.65*(1.45*p[0]+.30*p[1]),14+overviewPlotHeight*.55+overviewPlotHeight/3.45*(.16*p[0]+.25*p[1]-.85*p[2])];
+ const cy=Math.cos(.42),sy=Math.sin(.42),sp=Math.sin(.68),cp=Math.cos(.68),scale=Math.min(340*.15,scannerPlotHeight*.31);
+ const lowerScreen=(p,side)=>[170+side*340*.27+scale*(cy*p[0]-sy*p[1]),170*.5-scale*(sp*(sy*p[0]+cy*p[1])+cp*p[2])];
  for(let copy=0;copy<2;copy++)for(let i=0;i<samples.length;i++){
   const p=samples[i],index=copy*2+i,ink=linkedColors[i];
   assert.equal(upperDots[index][1],ink);assert.equal(lowerDots[index][1],ink);
@@ -320,7 +322,7 @@ test('A and B use the identical ambient coordinates in the longitudinal and enla
   nearPoint(pointOf(lowerDots[index]),lowerScreen(MathModel.project(p.point),copy?1:-1));
   for(const [commands,dot]of [[upper,upperDots[index]],[lower,lowerDots[index]]]){
    const fill=commands.find(c=>c[0]==='fill'&&JSON.stringify(c[2])===JSON.stringify(dot[3]));
-   assert.equal(fill[1],copy?'#102d39':ink,'Existing landmarks are filled; counterparts stay outlined.');
+   assert.equal(fill[1],copy?'#fffefa':ink,'Existing landmarks are filled; counterparts stay outlined.');
    assert.equal(dot[5],1,'Identities are not faded out before they identify.');
   }
  }
@@ -379,15 +381,15 @@ test('linked symmetry rotates the same hidden coordinates in both views without 
  const v=fixture({linked:false});v.set({geometry:.72,joinProgress:.5,theta:.9});v.nodes['link-toggle'].handlers.click();
  v.nodes.scan.value='20';v.nodes.scan.handlers.input();v.nodes.symmetry.handlers.click();
  const points=key=>linkedDots(v.drawing[key],key==='overview'?3.5:4.2).map(pointOf);
- const green=key=>v.drawing[key].find(c=>c[0]==='fill'&&c[1]==='#42e3c0')[2];
+ const green=key=>v.drawing[key].find(c=>c[0]==='fill'&&c[1]==='#177142')[2];
  const initial={upper:points('overview'),lower:points('canvas'),greenUpper:JSON.stringify(green('overview')),greenLower:JSON.stringify(green('canvas'))};
  v.nodes.reversal.value='100';v.nodes.reversal.handlers.input();
  const samples=MathModel.linkedLandmarks(.9).featured;
- const cy=Math.cos(.42),sy=Math.sin(.42),sp=Math.sin(.68),cp=Math.cos(.68),scale=Math.min(340*.29,170*.41);
+ const cy=Math.cos(.42),sy=Math.sin(.42),sp=Math.sin(.68),cp=Math.cos(.68),scale=Math.min(340*.29,scannerPlotHeight*.43);
  for(const [i,p]of samples.entries()){
   const upper=MathModel.materialSlice(p.theta,-p.u,-p.v,.2,.55),lower=MathModel.project(MathModel.point(p.theta,-p.u,-p.v));
-  nearPoint(points('overview')[i],[170+340/5.65*(1.45*upper[0]+.30*upper[1]),170*.55+170/3.45*(.16*upper[0]+.25*upper[1]-.85*upper[2])]);
-  nearPoint(points('canvas')[i],[170+scale*(cy*lower[0]-sy*lower[1]),170*.56-scale*(sp*(sy*lower[0]+cy*lower[1])+cp*lower[2])]);
+  nearPoint(points('overview')[i],[170+340/5.65*(1.45*upper[0]+.30*upper[1]),14+overviewPlotHeight*.55+overviewPlotHeight/3.45*(.16*upper[0]+.25*upper[1]-.85*upper[2])]);
+  nearPoint(points('canvas')[i],[170+scale*(cy*lower[0]-sy*lower[1]),170*.5-scale*(sp*(sy*lower[0]+cy*lower[1])+cp*lower[2])]);
  }
  for(const key of ['overview','canvas'])assert.deepEqual(linkedLabels(v.drawing[key]).map(c=>c[2]),['A','B'],'The symmetry study must not introduce a second unrelated pair of A/B labels.');
  assert.notDeepEqual(points('overview'),initial.upper);assert.notDeepEqual(points('canvas'),initial.lower);
@@ -399,13 +401,28 @@ test('linked symmetry rotates the same hidden coordinates in both views without 
 test('upper neighborhood uses three visibly separated blue and purple guide pairs',()=>{
  const v=fixture({linked:false});v.set({geometry:.94,joinProgress:1});
  const guides=prefix=>v.drawing.overview.filter(c=>c[0]==='stroke'&&c[1].startsWith(prefix)&&c[2]>=1.4&&c[3].length===2&&c[4].length===0);
- const blue=guides('rgba(85,186,255,'),purple=guides('rgba(184,122,255,');
+ const blue=guides('rgba(20,104,160,'),purple=guides('rgba(120,60,178,');
  assert.equal(blue.length,6);assert.equal(purple.length,6,'Three representative azimuth pairs retain both colored families from each end without crowding the upper projection.');
  for(let i=0;i<3;i++)for(let side=0;side<2;side++){
   const a=blue[2*i+side],b=purple[2*i+side];
   const p=a[3][0].slice(1),q=b[3][0].slice(1);
   assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])>6,'Projected blue and purple counterparts should not blend into one line at the compact 340-pixel overview width.');
   assert.equal(a[5],1);assert.equal(b[5],1,'Neighborhood strands retain their color rather than fading with the linked-view background.');
+ }
+ v.view.destroy();
+});
+
+test('the completed scan leaves both caption rows clear on the narrowest phone and on desktop',()=>{
+ const v=fixture({linked:false});
+ for(const [width,height] of [[158,110],[606,279]]){
+  v.nodes.canvas.getBoundingClientRect=()=>({width,height});
+  v.set({geometry:1,joinProgress:1,completed:true});
+  v.view.render();
+  const grid=v.drawing.canvas.filter(c=>c[0]==='stroke'&&c[1]==='rgba(42,110,158,.20)');
+  assert.ok(grid.length>0);
+  for(const line of grid)for(const [,x,y] of line[3]){
+   assert.ok(x>0&&x<width&&y>18&&y<height-18,'Projected grid stays inside the caption margins.');
+  }
  }
  v.view.destroy();
 });
