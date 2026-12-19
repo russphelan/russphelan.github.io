@@ -8,7 +8,7 @@ title: Russ Phelan
   <img class="home-portrait" src="{{ '/assets/images/russ-phelan.jpg' | relative_url }}" alt="Russ Phelan" width="836" height="836">
   <p>I recently defended my doctoral dissertation in mathematics at the University of California, Riverside, where I worked under the supervision of Dr. Fred Wilhelm. My dissertation committee has approved it. Before that, I earned a B.S. in physics and a B.S. in mathematics at UMass Amherst.</p>
   <p>I am seeking a postdoctoral position beginning in fall 2027.</p>
-  <p>My research interests lie broadly in geometry and topology. I am particularly interested in using techniques from homotopy theory to study geometric problems, as well as in the topology of spaces of geometric objects, such as configuration spaces and spaces of embeddings.</p>
+  <p>My research interests lie broadly in geometry and topology. I am particularly interested in using techniques from rational homotopy theory to study geometric problems, as well as in the topology of spaces of geometric objects, such as configuration spaces and spaces of embeddings.</p>
   <p>Much of my work so far has been concerned with the relationship between curvature and topology in Riemannian geometry. In my dissertation, I use rational homotopy theory to obtain lower bounds on the growth of loop space Betti numbers of connected sums and apply these bounds to questions about positive sectional curvature and pinching.</p>
 </div>
 
