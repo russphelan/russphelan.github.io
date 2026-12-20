@@ -7,19 +7,25 @@ description: Russell Phelan is a mathematician working in Riemannian geometry an
 <article markdown="1">
 <div class="home-intro">
   <img class="home-portrait" src="{{ '/assets/images/russ-phelan.jpg' | relative_url }}" alt="Russell Phelan" width="836" height="836">
-  <p>I recently defended my doctoral dissertation in mathematics at the University of California, Riverside, where I worked under the supervision of Dr. Fred Wilhelm. My dissertation committee has approved it. Before that, I earned a B.S. in physics and a B.S. in mathematics at UMass Amherst.</p>
+  <p>I earned my PhD in mathematics from the University of California, Riverside, where I worked under the supervision of Dr. Fred Wilhelm. I previously received a B.S. in physics and a B.S. in mathematics at the University of Massachusetts Amherst.</p>
   <p>I am seeking a postdoctoral position beginning in fall 2027.</p>
   <p>My research interests lie broadly in geometry and topology. I am particularly interested in using techniques from rational homotopy theory to study geometric problems, as well as in the topology of spaces of geometric objects, such as configuration spaces and spaces of embeddings.</p>
-  <p>Much of my work so far has been concerned with the relationship between curvature and topology in Riemannian geometry. In my dissertation, I use rational homotopy theory to obtain lower bounds on the growth of loop space Betti numbers of connected sums and apply these bounds to questions about positive sectional curvature and pinching.</p>
+  <p>Much of my work so far has been concerned with the relationship between curvature and topology in Riemannian geometry. In my dissertation, I use rational homotopy theory to obtain lower bounds on the growth of loop space Betti numbers of connected sums and apply these bounds to questions about positive sectional curvature and pinching. In a paper now in preparation, I sharpen these growth bounds and provide stronger applications.</p>
 </div>
 
 <p><a href="Russell-Phelan-CV.pdf">Curriculum vitae (PDF)</a> · <span style="display:inline-block">Email: rphel001 at ucr dot edu</span></p>
 
 ## Research
 
+*Rational Loop Space Growth in Connected Sums*, by Russell J. Phelan. In preparation.
+{: style="margin-bottom:.3rem"}
+
+This paper sharpens the lower bounds I obtained in my dissertation for the growth of loop space Betti numbers of connected sums, with an optimal result as a function of the number of summands and dimension alone.
+{: style="margin-top:0;margin-left:1rem;font-size:.93em;line-height:1.5;color:#625952"}
+
 Dissertation: <a href="https://drive.google.com/file/d/1epZyffLbQPY77fLwmiFocob3yG8megk6/view?usp=drivesdk">*Lie Models, Loop Space Growth, and Curvature Pinching in Connected Sums*</a>
 
-- Hasan M. El-Hasan, Russell Phelan, and Frederick Wilhelm, [*Do Riemannian Submersions Preserve Positive Intermediate Ricci Curvature?*](https://arxiv.org/abs/2507.17839), *Journal of Geometric Analysis* **36** (2026), [article 25](https://link.springer.com/article/10.1007/s12220-025-02272-1).
+[*Do Riemannian Submersions Preserve Positive Intermediate Ricci Curvature?*](https://arxiv.org/abs/2507.17839), by Hasan M. El-Hasan, Russell Phelan, and Frederick Wilhelm, *Journal of Geometric Analysis* **36** (2026), [Article&nbsp;25](https://link.springer.com/article/10.1007/s12220-025-02272-1).
 
 <h2 id="other-interests">Other interests</h2>
 
