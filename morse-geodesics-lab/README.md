@@ -49,7 +49,7 @@ there; save again there if Safari provides separate storage. Test a fresh launch
 in airplane mode before presenting. Clearing website data also clears the offline
 copy; **Check offline copy** checks that every required cached file is present.
 
-Updates download to a separate release. The active saved version remains usable
+Online visits revalidate the app and load the current release. When the server is unreachable, the last complete saved release opens instead. Offline updates download to a separate release. The active saved version remains usable
 until **Restart with saved update** is selected. Other open app windows retain
 their complete version. No update automatically reloads a presentation.
 

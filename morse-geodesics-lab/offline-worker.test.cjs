@@ -4,7 +4,7 @@ const createWorker=require('./service-worker.js');
 const BASE='https://example.test/morse-geodesics-lab/';
 function release(letter){
  const version=letter.repeat(20),files=[
-  {urls:['./index.html'],body:'<!doctype html><meta name="offline-release" content="'+version+'">'},
+  {urls:['./index.html'],body:'<!doctype html><meta name="offline-release" content="'+version+'"></html>'},
   {urls:['./app.js'],body:'app '+letter},
   {urls:['./surface.js?v=index','./surface.js?v=worker'],body:'surface '+letter},
   {urls:['./solver-worker.js?v=geometry'],body:'importScripts("./surface.js?v=worker"); // '+letter},
@@ -25,6 +25,7 @@ function environment(){
   async fetch(request){const u=new URL(typeof request==='string'?request:request.url);network.push(u.href);
    if(state.offline)throw Error('Network is offline');
    if(u.pathname===state.failPath)return new Response('failure',{status:503});
+   if(u.pathname===new URL(BASE).pathname)u.pathname+='index.html';
    const body=u.pathname===state.badPath?'wrong release':bodies.get(u.pathname);return body===undefined?new Response('not found',{status:404}):new Response(body,{headers:{'Content-Type':u.pathname.endsWith('.html')?'text/html':'application/javascript'}});
   }};
 }
@@ -55,7 +56,7 @@ test('preparation verifies every file, records all exact aliases, and cold navig
  e.state.offline=true;const count=e.network.length;
  const nav=await w.fetch('./?source=homescreen',{request:{mode:'navigate',destination:'document'},resultingClientId:'cold'});assert.match(await nav.text(),new RegExp(r.version));
  assert.equal(await(await w.fetch('./app.js',{clientId:'cold'})).text(),'app a');
- assert.equal(await(await w.fetch('./surface.js?v=worker',{clientId:'cold'})).text(),'surface a');assert.equal(e.network.length,count);
+ assert.equal(await(await w.fetch('./surface.js?v=worker',{clientId:'cold'})).text(),'surface a');assert.equal(e.network.length,count+1,'Only the navigation checks the network.');
  assert.equal((await w.message('STATUS',{pageVersion:r.version})).at(-1).pageReady,true);
 });
 
@@ -134,4 +135,42 @@ test('the generated release is deterministic, content-accurate, and covers the r
  assert.ok(urls.includes('./solver-worker.js?v=compact-collar-3'));assert.ok(urls.includes('./surgery-preparation-worker.js?v=compact-collar-3'));
  assert.ok(urls.some(u=>u.includes('apple-touch-icon.png')));assert.ok(urls.includes('./manifest.webmanifest'));
  assert.ok(!urls.some(u=>u.includes('catalogue-data.js')||u.endsWith('.cjs')||u.includes('/prototypes/')||u.startsWith('./catalogues/')&&u.includes('.js?')));
+});
+
+test('online visits use the live release while offline visits and open tabs keep the saved release',async()=>{
+ const e=environment(),a=release('a'),b=release('b');
+ e.load(a);e.clients.set('presenting',{id:'presenting',url:BASE,type:'window'});
+ const w=worker(e,a);await w.message('PREPARE_OFFLINE',{pageVersion:a.version});
+ e.load(b);
+ const navigate=id=>w.fetch('./',{request:{mode:'navigate',destination:'document'},resultingClientId:id});
+ assert.match(await(await navigate('online')).text(),new RegExp(b.version));
+ assert.equal(await(await w.fetch('./app.js',{clientId:'online'})).text(),'app b');
+ const script=await w.fetch('./solver-worker.js?v=geometry',{clientId:'online',resultingClientId:'solver',request:{destination:'worker'}});
+ assert.match(await script.text(),/\/\/ b$/);
+ assert.equal(await(await w.fetch('./surface.js?v=worker',{clientId:'solver'})).text(),'surface b');
+ assert.equal(await(await w.fetch('./app.js',{clientId:'presenting'})).text(),'app a');
+ e.state.offline=true;
+ assert.match(await(await navigate('offline')).text(),new RegExp(a.version));
+ assert.equal(await(await w.fetch('./app.js',{clientId:'offline'})).text(),'app a');
+ e.state.offline=false;
+ assert.match(await(await navigate('reconnected')).text(),new RegExp(b.version));
+ assert.equal((await w.api.status(b.version)).activeVersion,a.version);
+});
+
+test('errors and incomplete HTML do not replace a working offline copy',async()=>{
+ const e=environment(),r=release('a');e.load(r);const w=worker(e,r);
+ await w.message('PREPARE_OFFLINE',{pageVersion:r.version});
+ const path=new URL('index.html',BASE).pathname;
+ for(const bad of ['failPath','badPath']){
+  e.state[bad]=path;
+  const response=await w.fetch('./index.html',{request:{mode:'navigate'},resultingClientId:'fallback'});
+  assert.equal(await response.text(),r.files[0].body);
+  e.state[bad]=null;
+ }
+});
+
+test('an updated worker can take over without waiting for every app window to close',async()=>{
+ const e=environment(),w=worker(e,release('b'));w.scope.registration.active={};
+ await w.lifecycle('install');assert.equal(w.scope.skips,1);
+ assert.equal(e.network.length,0);
 });

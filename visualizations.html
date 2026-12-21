@@ -36,3 +36,26 @@ description: Explore interactive geometry and geodesic growth in connected sums.
 </section>
 </div>
 </article>
+
+<script>
+// Upgrade an existing cache-first worker before it can intercept the first visit.
+// The ordinary link still works without service workers or a network connection.
+if ('serviceWorker' in navigator && navigator.onLine) {
+  const lab = document.querySelector('a[href="/morse-geodesics-lab/"]');
+  const upgrade = navigator.serviceWorker.getRegistration(lab.href).then(async registration => {
+    if (!registration || registration.scope !== lab.href) return;
+    await registration.update();
+    const worker = registration.installing || registration.waiting || registration.active;
+    if (!worker || worker.state === 'activated' || worker.state === 'redundant') return;
+    await new Promise(resolve => worker.addEventListener('statechange', () => {
+      if (worker.state === 'activated' || worker.state === 'redundant') resolve();
+    }));
+  }).catch(() => {});
+  lab.addEventListener('click', async event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    await Promise.race([upgrade, new Promise(resolve => setTimeout(resolve, 3000))]);
+    location.assign(lab.href);
+  });
+}
+</script>

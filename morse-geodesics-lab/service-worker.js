@@ -2,7 +2,7 @@
 (function(root,factory){
   'use strict';
   if(typeof module==='object'&&module.exports){module.exports=factory;return;}
-  const RELEASE = '68c989a8c892bcfa140e';
+  const RELEASE = 'aaa64e4d98d32cd0745d';
   root.importScripts('./offline-assets.js?v='+RELEASE);
   if(root.GeodesicOfflineAssets?.version!==RELEASE)throw Error('The offline release is still updating. Try again shortly.');
   factory(root,root.GeodesicOfflineAssets);
@@ -101,21 +101,52 @@
   }
   async function clientVersion(event,url){
     const hint=url.searchParams.get('__offline_release');
-    if(validVersion(hint)&&await bundle(hint))return hint;
+    if(validVersion(hint))return hint;
     if(event.clientId){
       const known=await readMeta('client/'+event.clientId);if(validVersion(known))return known;
       const client=await scope.clients.get(event.clientId);
       if(client){
         const workerHint=new URL(client.url).searchParams.get('__offline_release');
-        if(validVersion(workerHint)&&await bundle(workerHint)){await writeMeta('client/'+event.clientId,workerHint);return workerHint;}
+        if(validVersion(workerHint)){await writeMeta('client/'+event.clientId,workerHint);return workerHint;}
       }
     }
     return await readMeta('active');
   }
   async function handleFetch(event){
     const request=event.request,url=new URL(request.url),navigation=request.mode==='navigate'&&(url.pathname===base.pathname||url.pathname===base.pathname+'index.html');
-    const v=navigation?await repairActive():await clientVersion(event,url),b=await bundle(v);
-    if(!b)return scope.fetch(request);
+    // A saved release is a fallback, not a permanent override of online visits.
+    // Pin the new document before any of its scripts or workers are requested.
+    if(navigation){
+      let live;
+      try{
+        live=await scope.fetch(request,{cache:'no-cache',signal:AbortSignal.timeout(8000)});
+        if(live.ok){
+          const html=await live.clone().text();
+          const release=html.match(/<meta name="offline-release" content="([a-f0-9]{20})">/)?.[1];
+          if(release && html.includes('</html>')){
+            const id=event.resultingClientId||event.clientId;
+            if(id)await writeMeta('client/'+id,release);
+            return live;
+          }
+        }
+      }catch(_){ /* Offline, interrupted response, or timeout. */ }
+      if(!await repairActive()){
+        if(live)return live;
+        throw Error('The app is unavailable and no offline release is saved.');
+      }
+    }
+    const v=navigation?await readMeta('active'):await clientVersion(event,url),b=await bundle(v);
+    if(!b){
+      // Never combine an online page with files from another saved version.
+      if(validVersion(v) && (request.destination==='worker'||request.destination==='sharedworker')){
+        if(event.resultingClientId)await writeMeta('client/'+event.resultingClientId,v);
+        else if(!url.searchParams.has('__offline_release')){
+          const target=new URL(url);target.searchParams.set('__offline_release',v);
+          return Response.redirect(target.href,302);
+        }
+      }
+      return scope.fetch(request,{cache:'no-cache'});
+    }
     let matched;
     if(navigation)matched=b.record.assets.find(a=>a.urls.some(u=>new URL(u,base).pathname===base.pathname+'index.html'))?.urls[0];
     else{
@@ -135,7 +166,7 @@
     const headers=new Headers(response.headers);headers.delete('Content-Encoding');headers.delete('Content-Length');
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
-  scope.addEventListener('install',event=>event.waitUntil((async()=>{await pinExisting();await writeMeta('available',version);})()));
+  scope.addEventListener('install',event=>event.waitUntil((async()=>{await pinExisting();await writeMeta('available',version);if(scope.registration.active)await scope.skipWaiting();})()));
   scope.addEventListener('activate',event=>event.waitUntil((async()=>{await scope.clients.claim();await clean();})()));
   scope.addEventListener('fetch',event=>{
     const url=new URL(event.request.url);
